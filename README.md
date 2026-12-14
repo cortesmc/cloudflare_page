@@ -188,9 +188,9 @@ uv run pywrangler d1 execute joaquin-cumple --remote --command "SELECT name, adu
 ```powershell
 uv run pywrangler d1 execute joaquin-cumple --remote --command "SELECT a.title, o.label, s.name FROM signups s JOIN activities a ON a.id = s.activity_id LEFT JOIN options o ON o.id = s.option_id ORDER BY a.id, o.sort_order"
 ```
-To remove a test RSVP:
+To remove the RSVPs created by the local smoke test:
 ```powershell
-uv run pywrangler d1 execute joaquin-cumple --remote --command "DELETE FROM rsvps WHERE name_key = 'smoke test'"
+uv run pywrangler d1 execute joaquin-cumple --local --command "DELETE FROM rsvps WHERE name_key LIKE 'smoke test%'"
 ```
 
 **Export a backup:**

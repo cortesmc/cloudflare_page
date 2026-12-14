@@ -11,6 +11,7 @@ Not collected by pytest (file name does not start with test_).
 
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import quote
@@ -190,18 +191,19 @@ expect("change type with signups -> 400", "PUT", f"/api/activities/{votacion}", 
 
 # ---------------------------------------------------------------- RSVP
 if DO_RSVP:
+    who = f"Smoke Test {int(time.time())}"  # unique per run, so the test can be repeated
     before = state()["totals"]
     expect("rsvp create", "POST", "/api/rsvp",
-           {"name": "Smoke Test", "adults": 2, "kids": 1, "status": "si", "message": "¡Feliz cumple!"})
+           {"name": who, "adults": 2, "kids": 1, "status": "si", "message": "¡Feliz cumple!"})
     t = state()["totals"]
     check("totals +2 adults +1 kid", (t["adults"] - before["adults"], t["kids"] - before["kids"]) == (2, 1), t)
     d = expect("rsvp update same name (case-insensitive)", "POST", "/api/rsvp",
-               {"name": "smoke TEST", "adults": 1, "kids": 0, "status": "tal_vez"})
+               {"name": who.upper(), "adults": 1, "kids": 0, "status": "tal_vez"})
     check("rsvp marked as update", d["updated"] is True)
     st = state()
     t = st["totals"]
     check("totals updated", (t["adults"] - before["adults"], t["kids"] - before["kids"]) == (1, 0), t)
-    check("one row for the name", sum(1 for r in st["rsvps"] if r["name"].lower() == "smoke test") == 1)
+    check("one row for the name", sum(1 for r in st["rsvps"] if r["name"].lower() == who.lower()) == 1)
     expect("rsvp bad status -> 400", "POST", "/api/rsvp", {"name": "X", "status": "quizás"}, status=400)
 
 # ---------------------------------------------------------------- delete
