@@ -1,2 +1,863 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>placeholder</title></head><body>placeholder</body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¡Joaquín cumple 1 año! 🎂</title>
+<meta name="description" content="Confirma si vienes y apúntate a los juegos del primer cumple de Joaquín 🎈">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¡Joaquín cumple 1 año! 🎂">
+<meta property="og:description" content="Confirma si vienes y apúntate a los juegos del primer cumple de Joaquín 🎈">
+<meta property="og:locale" content="es_ES">
+<meta name="theme-color" content="#ffd6e0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
+<style>
+:root{
+  --bg:#fff8f1; --card:#ffffff; --ink:#3d3550; --muted:#7d7490; --line:#efe6f3;
+  --pink:#ffd6e0; --pink2:#ff9fb7; --blue:#cfe8ff; --blue2:#6fb2f0; --yellow:#fff1b8; --yellow2:#f5c94c;
+  --green:#d6f5de; --green2:#5fc27a; --lilac:#e8ddff; --lilac2:#9d83e6; --red:#ffe0e0; --red2:#e46a6a;
+  --radius:22px; --shadow:0 6px 18px rgba(120,90,140,.12);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.2;margin:0}
+a{color:#5b6ee1}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+/* header */
+header{background:linear-gradient(160deg,var(--pink),var(--lilac) 55%,var(--blue));padding:26px 14px 30px;text-align:center;
+  border-radius:0 0 36px 36px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.big1{font-size:120px;font-weight:900;line-height:1;color:#fff;text-shadow:0 6px 0 var(--pink2),0 12px 24px rgba(0,0,0,.12);display:inline-block}
+.balloon{font-size:54px;display:inline-block;animation:float 3.2s ease-in-out infinite;vertical-align:top}
+.balloon.b2{animation-delay:-1.4s;font-size:44px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.balloon{animation:none}html{scroll-behavior:auto}}
+header h1{font-size:30px;margin-top:8px}
+#countdown{margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cd{background:rgba(255,255,255,.75);border-radius:16px;padding:8px 10px;min-width:64px}
+.cd b{display:block;font-size:26px}
+.cd span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cd-msg{background:rgba(255,255,255,.75);border-radius:16px;padding:10px 16px;font-weight:700}
+#when{margin-top:10px;font-weight:700}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(255,248,241,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  padding:10px 0;margin-bottom:6px}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+
+/* cards */
+section{scroll-margin-top:64px;margin:18px 0}
+section>h2{font-size:24px;margin:0 4px 10px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:2px solid #fff}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--lilac);border-radius:999px;padding:4px 10px;font-size:15px;max-width:100%}
+.chip.me{background:var(--yellow);font-weight:700}
+.chip .x{border:0;background:transparent;padding:0 2px;font-size:16px;cursor:pointer;opacity:.55;min-height:0}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:14px;background:var(--blue);font-weight:600}
+.pill.full{background:var(--red);color:#a33}
+
+/* buttons */
+.btn{border:0;border-radius:16px;padding:12px 18px;min-height:48px;font-weight:800;cursor:pointer;background:#e8648f;color:#fff;
+  box-shadow:0 3px 0 rgba(0,0,0,.12);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.blue{background:#4a97df}
+.btn.green{background:#3fa35d}
+.btn.small{padding:8px 12px;min-height:40px;font-size:15px;border-radius:12px}
+.btn.block{width:100%}
+.linkbtn{background:none;border:0;padding:4px;color:#5b6ee1;text-decoration:underline;cursor:pointer;font-size:15px}
+.iconbtn{background:#fff;border:2px solid var(--line);border-radius:12px;min-width:40px;min-height:40px;cursor:pointer;font-size:17px}
+
+/* forms */
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;font-size:17px}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--lilac);border-color:var(--lilac2)}
+textarea{min-height:84px;resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:16px;min-height:54px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--pink2);background:var(--pink)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:800;cursor:pointer}
+.stepper output{min-width:34px;text-align:center;font-size:22px;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* hello bar */
+#hello{background:#fff;border-radius:18px;padding:10px 14px;box-shadow:var(--shadow);margin-top:12px}
+
+/* totals */
+.totals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.tot{border-radius:16px;padding:10px;text-align:center}
+.tot b{display:block;font-size:28px}
+.tot:nth-child(1){background:var(--blue)} .tot:nth-child(2){background:var(--yellow)}
+.tot:nth-child(3){background:var(--green)} .tot:nth-child(4){background:var(--lilac)}
+@media(min-width:560px){.totals{grid-template-columns:repeat(4,1fr)}}
+details summary{cursor:pointer;font-weight:700;margin-top:12px}
+
+/* activities */
+.act-head{display:flex;gap:12px;align-items:flex-start}
+.act-emoji{font-size:38px;line-height:1;background:var(--yellow);border-radius:18px;width:58px;height:58px;display:grid;place-items:center;flex:0 0 auto}
+.act-title{font-size:20px;font-weight:800}
+.act-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.act-head .act-title{align-self:center}
+.act-tools{display:flex;gap:6px;margin-left:auto}
+.desc{margin:10px 0 0;white-space:pre-wrap}
+.act-body{margin-top:14px}
+.type-tag{font-size:13px;background:var(--line);border-radius:999px;padding:2px 8px;font-weight:700}
+
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.team{border-radius:18px;padding:12px;border:3px solid;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.team h3{font-size:17px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.team ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.team li{background:rgba(255,255,255,.75);border-radius:10px;padding:4px 8px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.team li.me{font-weight:800;outline:2px solid rgba(0,0,0,.15)}
+.team .btn{background:rgba(255,255,255,.9);color:var(--ink)}
+
+.vote{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.vote.mine{border-color:var(--lilac2);background:#faf7ff}
+.vote .top{display:flex;justify-content:space-between;font-weight:800;gap:8px}
+.bar{height:14px;background:var(--line);border-radius:999px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--lilac2),var(--pink2));border-radius:999px;transition:width .4s}
+.voters{font-size:13px;color:var(--muted)}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.slot{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--green);display:flex;flex-direction:column;gap:6px}
+.slot.full{background:#f3f0f5}
+.slot.mine{background:var(--yellow);border-color:var(--yellow2)}
+.slot b{font-size:17px}
+
+.items{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;border:2px dashed var(--yellow2);background:var(--yellow)}
+.item.claimed{border:2px solid var(--line);background:#f7fbf8}
+.item .check{font-size:22px;width:28px;text-align:center}
+.item .lbl{font-weight:800}
+.item.claimed .lbl{text-decoration:none}
+
+/* messages */
+.msg{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:10px;border-left:6px solid var(--pink2)}
+.msg p{margin:0 0 6px;white-space:pre-wrap}
+.msg:nth-child(3n+2){border-left-color:var(--blue2)} .msg:nth-child(3n){border-left-color:var(--green2)}
+
+/* FAB, toast, dialogs */
+#fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;border-radius:999px;padding:14px 20px;font-size:17px;
+  box-shadow:0 8px 20px rgba(255,120,160,.45)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:16px;font-weight:700;z-index:20;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red2)}
+dialog{border:0;border-radius:26px;padding:0;width:min(560px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(61,53,80,.45)}
+.dlg{padding:20px;overflow:auto;max-height:92vh}
+.dlg h2{font-size:22px;margin-bottom:6px}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.types label{border:2px solid var(--line);border-radius:16px;padding:8px 10px;cursor:pointer;display:block;position:relative}
+.types input{position:absolute;opacity:0}
+.types label:has(input:checked){border-color:var(--pink2);background:var(--pink)}
+.types b{display:block}
+.types span{font-size:12px;color:var(--muted);line-height:1.25;display:block}
+.title-row{display:flex;gap:10px;align-items:flex-end}
+.title-row>div:last-child{flex:1 1 0;min-width:0}
+article.card{scroll-margin-top:70px}
+.opt-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.opt-row input[type=text]{flex:1 1 auto;min-width:0}
+.opt-row input[type=number]{width:62px;flex:0 0 auto;padding:12px 6px;text-align:center}
+.opt-row input[type=color]{width:48px;height:48px;border:2px solid var(--line);border-radius:12px;padding:2px;background:#fff;flex:0 0 auto}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;position:sticky;bottom:-20px;background:#fff;padding:12px 0}
+#gate .big{font-size:56px;text-align:center}
+.err-text{color:var(--red2);font-weight:700;min-height:1.4em;margin-top:8px}
+.center{text-align:center}
+.empty{padding:16px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div><span class="balloon">🎈</span><span class="big1">1</span><span class="balloon b2">🎈</span></div>
+  <h1>¡Joaquín cumple 1 año! 🎂</h1>
+  <div id="when"></div>
+  <div id="countdown"></div>
+</header>
+
+<nav aria-label="Secciones"><div class="wrap">
+  <a href="#info">🎉 Info</a><a href="#vienes">🙋 ¿Vienes?</a><a href="#actividades">🎲 Actividades</a><a href="#mensajes">💌 Mensajes</a>
+</div></nav>
+
+<main class="wrap">
+  <div id="hello"></div>
+
+  <section id="info">
+    <h2>🎉 La fiesta</h2>
+    <div class="card" id="info-card"><p class="center muted">Cargando la fiesta… 🎈</p></div>
+  </section>
+
+  <section id="vienes">
+    <h2>🙋 ¿Vienes?</h2>
+    <form class="card" id="rsvp-form" autocomplete="on">
+      <div id="rsvp-note" class="small muted"></div>
+      <label class="f" for="r-name">Tu nombre</label>
+      <input type="text" id="r-name" name="name" maxlength="40" placeholder="Ej.: Ana García" required>
+      <label class="f">¿Vienes a la fiesta?</label>
+      <div class="seg" id="r-status">
+        <button type="button" data-status="si" aria-pressed="false">✅ Sí</button>
+        <button type="button" data-status="tal_vez" aria-pressed="false">🤔 Tal vez</button>
+        <button type="button" data-status="no" aria-pressed="false">😢 No</button>
+      </div>
+      <div class="two" id="r-people">
+        <div><label class="f">Adultos</label>
+          <div class="stepper" data-field="adults"><button type="button" data-step="-1" aria-label="Menos adultos">−</button><output>1</output><button type="button" data-step="1" aria-label="Más adultos">+</button></div></div>
+        <div><label class="f">Niños</label>
+          <div class="stepper" data-field="kids"><button type="button" data-step="-1" aria-label="Menos niños">−</button><output>0</output><button type="button" data-step="1" aria-label="Más niños">+</button></div></div>
+      </div>
+      <label class="f" for="r-msg">Mensaje para Joaquín 💌 <span class="muted small">(opcional)</span></label>
+      <textarea id="r-msg" maxlength="500" placeholder="¡Feliz primer cumple, campeón!"></textarea>
+      <div style="margin-top:14px"><button class="btn block" type="submit" id="r-submit">Enviar respuesta</button></div>
+    </form>
+    <div class="card" id="totals-card"></div>
+  </section>
+
+  <section id="actividades">
+    <h2>🎲 Actividades</h2>
+    <div id="activities"><div class="card empty">Cargando… 🎈</div></div>
+  </section>
+
+  <section id="mensajes">
+    <h2>💌 Mensajes para Joaquín</h2>
+    <div id="messages"></div>
+  </section>
+
+  <footer>Hecho con 💙 para Joaquín</footer>
+</main>
+
+<button class="btn" id="fab" type="button">＋ Nueva actividad</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Party code -->
+<dialog id="gate">
+  <form class="dlg" id="gate-form" method="dialog">
+    <div class="big">🔒🎈</div>
+    <h2 class="center">Código de la fiesta</h2>
+    <p class="center muted">Escribe el código que te hemos enviado por WhatsApp para entrar.</p>
+    <input type="password" id="gate-code" autocomplete="off" placeholder="Código" required>
+    <div class="err-text" id="gate-err"></div>
+    <button class="btn block" type="submit">Entrar 🎉</button>
+  </form>
+</dialog>
+
+<!-- Ask name -->
+<dialog id="name-dlg">
+  <form class="dlg" id="name-form" method="dialog">
+    <h2>¿Cómo te llamas? 👋</h2>
+    <p class="muted small">Lo usamos para apuntarte. Se queda guardado en este móvil.</p>
+    <input type="text" id="name-input" maxlength="40" placeholder="Tu nombre" required>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Continuar</button></div>
+  </form>
+</dialog>
+
+<!-- Create / edit activity -->
+<dialog id="act-dlg">
+  <form class="dlg" id="act-form" novalidate>
+    <h2 id="act-dlg-title">Nueva actividad</h2>
+    <label class="f">Tipo</label>
+    <div class="types" id="act-types"></div>
+    <div class="title-row">
+      <div style="width:84px;flex:0 0 auto"><label class="f" for="a-emoji">Emoji</label><input type="text" id="a-emoji" maxlength="16" placeholder="🎈"></div>
+      <div><label class="f" for="a-title">Título</label><input type="text" id="a-title" maxlength="80" placeholder="Ej.: Carrera de globos" required></div>
+    </div>
+    <label class="f" for="a-desc">Descripción <span class="muted small">(opcional)</span></label>
+    <textarea id="a-desc" maxlength="300"></textarea>
+    <div class="two">
+      <div><label class="f" for="a-time">Hora <span class="muted small">(opcional)</span></label><input type="text" id="a-time" maxlength="20" placeholder="17:30"></div>
+      <div><label class="f" for="a-loc">Lugar <span class="muted small">(opcional)</span></label><input type="text" id="a-loc" maxlength="60" placeholder="Jardín"></div>
+    </div>
+    <div id="a-max-wrap"><label class="f" for="a-max">Máximo de personas <span class="muted small">(vacío = sin límite)</span></label><input type="number" id="a-max" min="0" max="500" inputmode="numeric"></div>
+    <div id="a-opts-wrap">
+      <label class="f" id="a-opts-label">Opciones</label>
+      <div id="a-presets" class="row" style="margin-bottom:8px"></div>
+      <div class="small muted" id="a-opts-help"></div>
+      <div id="a-opts"></div>
+      <button class="btn alt small" type="button" id="a-add-opt">＋ Añadir</button>
+    </div>
+    <div class="err-text" id="act-err"></div>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit" id="act-save">Guardar</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const LS_CODE = "joaquin_code", LS_NAME = "joaquin_name";
+const REFRESH_MS = 20000;
+
+const TYPES = {
+  lista:    {icon: "📝", name: "Lista", hint: "La gente se apunta con su nombre."},
+  equipos:  {icon: "🏁", name: "Equipos", hint: "2 o más equipos de colores."},
+  votacion: {icon: "🗳️", name: "Votación", hint: "Un voto por persona."},
+  turnos:   {icon: "⏰", name: "Turnos", hint: "Franjas horarias con plazas."},
+  traer:    {icon: "🧺", name: "Quién trae qué", hint: "Cada cosa la trae una persona."},
+};
+const OPT_TEXT = {
+  equipos:  {label: "Equipos", add: "＋ Añadir equipo", ph: "Equipo…", help: "Nombre, color y máximo de jugadores (vacío = sin límite)."},
+  votacion: {label: "Opciones", add: "＋ Añadir opción", ph: "Opción…", help: ""},
+  turnos:   {label: "Turnos", add: "＋ Añadir turno", ph: "17:00–17:15", help: "Franja y número de personas por turno."},
+  traer:    {label: "Cosas para traer", add: "＋ Añadir cosa", ph: "Ej.: Tortilla", help: ""},
+};
+const PRESETS = {
+  "Azul vs Rojo": [{label: "Equipo Azul", color: "#7cb8f2"}, {label: "Equipo Rojo", color: "#f28b8b"}],
+  "Mamá vs Papá": [{label: "Equipo Mamá", color: "#f5a3cf"}, {label: "Equipo Papá", color: "#8fd19e"}],
+};
+const TEAM_COLORS = ["#7cb8f2", "#f28b8b", "#8fd19e", "#f7c96b", "#c3a3f0", "#f5a3cf"];
+
+let state = null, busy = 0, refreshSeq = 0, editingId = null;
+
+/* ---------------- utils ---------------- */
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"'`]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;"}[c]));
+}
+const nameKey = n => String(n || "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+const getName = () => localStorage.getItem(LS_NAME) || "";
+const myKey = () => nameKey(getName());
+const isMe = n => !!myKey() && nameKey(n) === myKey();
+const safeColor = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#c3a3f0";
+
+let toastTimer;
+function toast(msg, err = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "show" + (err ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = "", err ? 4200 : 2800);
+}
+
+class AuthError extends Error {}
+
+async function api(method, path, body) {
+  const headers = {"x-party-code": encodeURIComponent(localStorage.getItem(LS_CODE) || "")};
+  if (body !== undefined) headers["content-type"] = "application/json";
+  let res;
+  try {
+    res = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store"});
+  } catch (e) {
+    throw new Error("Sin conexión. Revisa tu internet 📶");
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (res.status === 401) { showGate(); throw new AuthError(data.error || "Código incorrecto"); }
+  if (!res.ok) throw new Error(data.error || "Ups, algo ha fallado. Inténtalo otra vez.");
+  return data;
+}
+
+/* Run a user action: lock, call, toast, refresh right away. */
+async function act(fn) {
+  if (busy) return;
+  busy++;
+  try {
+    const msg = await fn();
+    if (msg) toast(msg);
+  } catch (e) {
+    if (!(e instanceof AuthError)) toast(e.message, true);
+  } finally {
+    busy--;
+    await refresh(true);
+  }
+}
+
+/* ---------------- refresh loop ---------------- */
+function isBusy() {
+  if (busy) return true;
+  if ($$("dialog").some(d => d.open)) return true;
+  const a = document.activeElement;
+  return !!a && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName);
+}
+
+async function refresh(force = false) {
+  if (!force && isBusy()) return;
+  const seq = ++refreshSeq;
+  try {
+    const data = await api("GET", "/api/state");
+    if (seq !== refreshSeq) return;  // a newer refresh already finished
+    state = data;
+    render();
+  } catch (e) {
+    if (!(e instanceof AuthError) && !state) $("#activities").innerHTML = `<div class="card empty">${esc(e.message)}</div>`;
+  }
+}
+
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, REFRESH_MS);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+
+/* ---------------- party code gate ---------------- */
+function showGate() {
+  const g = $("#gate");
+  if (!g.open) {
+    $("#gate-err").textContent = localStorage.getItem(LS_CODE) ? "Ese código no es correcto 🙈" : "";
+    g.showModal();
+    setTimeout(() => $("#gate-code").focus(), 50);
+  }
+}
+$("#gate").addEventListener("cancel", e => e.preventDefault());  // can't close without a code
+$("#gate-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = $("#gate-code").value.trim();
+  if (!code) return;
+  localStorage.setItem(LS_CODE, code);
+  $("#gate").close();
+  $("#gate-code").value = "";
+  await refresh(true);
+});
+
+/* ---------------- name ---------------- */
+let nameResolve = null;
+function ensureName() {
+  const n = getName();
+  if (n) return Promise.resolve(n);
+  return new Promise(resolve => {
+    nameResolve = resolve;
+    $("#name-input").value = "";
+    $("#name-dlg").showModal();
+  });
+}
+$("#name-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("#name-input").value.trim().replace(/\s+/g, " ");
+  if (!n) return;
+  setName(n);
+  $("#name-dlg").close();
+  if (nameResolve) { nameResolve(n); nameResolve = null; }
+});
+$("#name-dlg").addEventListener("close", () => { if (nameResolve) { nameResolve(""); nameResolve = null; } });
+
+function setName(n) {
+  if (n) localStorage.setItem(LS_NAME, n); else localStorage.removeItem(LS_NAME);
+  renderHello();
+  if (state) render();
+}
+
+function renderHello() {
+  const n = getName();
+  $("#hello").innerHTML = n
+    ? `<div class="row"><span class="grow">Hola, <b>${esc(n)}</b> 👋</span><button class="linkbtn" type="button" data-action="not-me">No soy ${esc(n)}</button></div>`
+    : `<div class="row"><span class="grow">¡Hola! 👋 ¿Cómo te llamas?</span><button class="btn small" type="button" data-action="set-name">Decir mi nombre</button></div>`;
+}
+
+/* ---------------- RSVP form (static: never re-rendered by refresh) ---------------- */
+const rsvp = {status: "", adults: 1, kids: 0, prefilledFor: null};
+function setStatus(s) {
+  rsvp.status = s;
+  $$("#r-status button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.status === s)));
+  $("#r-people").style.display = s === "no" ? "none" : "";
+}
+function setCount(field, v) {
+  rsvp[field] = Math.max(0, Math.min(20, v));
+  $(`.stepper[data-field=${field}] output`).textContent = rsvp[field];
+}
+$("#r-status").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setStatus(b.dataset.status); });
+$$(".stepper").forEach(s => s.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  setCount(s.dataset.field, rsvp[s.dataset.field] + Number(b.dataset.step));
+}));
+
+function prefillRsvp(force = false) {
+  if (!state) return;
+  const key = myKey();
+  if (!force && rsvp.prefilledFor === key) return;
+  rsvp.prefilledFor = key;
+  $("#r-name").value = getName();
+  const mine = state.rsvps.find(r => nameKey(r.name) === key && key);
+  const msg = state.messages.find(m => nameKey(m.name) === key && key);
+  if (mine) {
+    setStatus(mine.status);
+    setCount("adults", mine.status === "no" ? 1 : mine.adults);
+    setCount("kids", mine.kids);
+    $("#r-msg").value = msg ? msg.message : "";
+    const label = {si: "Sí ✅", tal_vez: "Tal vez 🤔", no: "No 😢"}[mine.status];
+    $("#rsvp-note").textContent = `Ya respondiste: ${label}. Puedes cambiar tu respuesta cuando quieras.`;
+    $("#r-submit").textContent = "Actualizar respuesta";
+  } else {
+    setStatus(""); setCount("adults", 1); setCount("kids", 0);
+    $("#r-msg").value = "";
+    $("#rsvp-note").textContent = "";
+    $("#r-submit").textContent = "Enviar respuesta";
+  }
+}
+
+$("#rsvp-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#r-name").value.trim().replace(/\s+/g, " ");
+  if (!name) return toast("Escribe tu nombre 🙂", true);
+  if (!rsvp.status) return toast("Elige Sí, Tal vez o No 🙂", true);
+  act(async () => {
+    const d = await api("POST", "/api/rsvp", {name, status: rsvp.status, adults: rsvp.adults, kids: rsvp.kids, message: $("#r-msg").value});
+    localStorage.setItem(LS_NAME, name);
+    renderHello();
+    rsvp.prefilledFor = null;
+    document.activeElement && document.activeElement.blur();
+    const thanks = {si: "¡Genial, te esperamos! 🎉", tal_vez: "¡Ojalá puedas venir! 🤞", no: "¡Te echaremos de menos! 💙"}[rsvp.status];
+    return d.updated ? "Respuesta actualizada ✔ " + thanks : thanks;
+  });
+});
+
+/* ---------------- rendering ---------------- */
+function render() {
+  renderHello();
+  renderInfo();
+  renderTotals();
+  renderActivities();
+  renderMessages();
+  prefillRsvp();
+}
+
+function renderInfo() {
+  const i = state.info;
+  $("#when").textContent = `${i.date_text} · ${i.time_text}`;
+  const map = i.map_url ? `<p><a href="${esc(i.map_url)}" target="_blank" rel="noopener noreferrer">📍 Ver en el mapa</a></p>` : "";
+  $("#info-card").innerHTML = `
+    <p style="margin-top:0;font-size:18px">${esc(i.welcome)}</p>
+    <p>📅 <b>${esc(i.date_text)}</b><br>🕔 <b>${esc(i.time_text)}</b><br>🏡 <b>${esc(i.place)}</b><br>
+    <span class="muted">${esc(i.address)}</span></p>${map}`;
+  tickCountdown();
+}
+
+function tickCountdown() {
+  const el = $("#countdown");
+  const iso = state && state.info.start_iso;
+  const start = iso ? new Date(iso) : null;
+  if (!start || isNaN(start)) { el.innerHTML = ""; return; }
+  const diff = start - Date.now();
+  if (diff <= 0) {
+    el.innerHTML = `<div class="cd-msg">${diff > -6 * 3600e3 ? "¡Es ahora! 🎉🎂" : "¡Gracias por celebrarlo con nosotros! 💙"}</div>`;
+    return;
+  }
+  const s = Math.floor(diff / 1000);
+  const parts = [[Math.floor(s / 86400), "días"], [Math.floor(s / 3600) % 24, "horas"], [Math.floor(s / 60) % 60, "min"], [s % 60, "seg"]];
+  el.innerHTML = parts.map(([n, l]) => `<div class="cd"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+setInterval(tickCountdown, 1000);
+
+function renderTotals() {
+  const t = state.totals;
+  const by = s => state.rsvps.filter(r => r.status === s);
+  const list = (s, title) => {
+    const rs = by(s);
+    if (!rs.length) return "";
+    return `<p><b>${title}</b></p><div class="chips">${rs.map(r =>
+      `<span class="chip${isMe(r.name) ? " me" : ""}">${esc(r.name)}${s !== "no" ? ` <span class="muted small">${r.adults}+${r.kids}</span>` : ""}</span>`).join("")}</div>`;
+  };
+  $("#totals-card").innerHTML = `
+    <h3>¿Quién viene? 🎈</h3>
+    <div class="totals">
+      <div class="tot"><b>${t.adults}</b>adultos</div>
+      <div class="tot"><b>${t.kids}</b>niños</div>
+      <div class="tot"><b>${t.si}</b>familias sí</div>
+      <div class="tot"><b>${t.tal_vez}</b>tal vez</div>
+    </div>
+    <p class="small muted center">Contamos adultos y niños de los «Sí» y «Tal vez».</p>
+    ${state.rsvps.length ? `<details><summary>Ver respuestas (${state.rsvps.length})</summary>
+      ${list("si", "✅ Sí")}${list("tal_vez", "🤔 Tal vez")}${list("no", "😢 No pueden")}</details>`
+      : `<p class="center muted">¡Sé el primero en responder!</p>`}`;
+}
+
+function renderMessages() {
+  const ms = state.messages;
+  $("#messages").innerHTML = ms.length
+    ? ms.map(m => `<div class="msg"><p>${esc(m.message)}</p><div class="small muted">— ${esc(m.name)}</div></div>`).join("")
+    : `<div class="card empty">Todavía no hay mensajes. ¡Deja el tuyo al confirmar! 💌</div>`;
+}
+
+function renderActivities() {
+  const acts = state.activities;
+  $("#activities").innerHTML = acts.length ? acts.map(activityCard).join("")
+    : `<div class="card empty">No hay actividades todavía. ¡Crea la primera con «＋ Nueva actividad»!</div>`;
+}
+
+function removeBtn(s, what) {
+  return `<button class="x" type="button" title="Quitar" aria-label="Quitar a ${esc(s.name)}" data-action="leave" data-sid="${s.id}" data-what="${esc(what)}" data-name="${esc(s.name)}">×</button>`;
+}
+
+function activityCard(a) {
+  const t = TYPES[a.type];
+  const meta = [
+    `<span class="type-tag">${t.icon} ${t.name}</span>`,
+    a.time_text ? `<span class="pill">🕒 ${esc(a.time_text)}</span>` : "",
+    a.location ? `<span class="pill" style="background:var(--green)">📍 ${esc(a.location)}</span>` : "",
+  ].join("");
+  return `<article class="card" id="act-${a.id}">
+    <div class="act-head">
+      <div class="act-emoji" aria-hidden="true">${esc(a.emoji || t.icon)}</div>
+      <div class="grow act-title">${esc(a.title)}</div>
+      <div class="act-tools">
+        <button class="iconbtn" type="button" title="Editar" aria-label="Editar" data-action="edit" data-aid="${a.id}">✏️</button>
+        <button class="iconbtn" type="button" title="Borrar" aria-label="Borrar" data-action="delete" data-aid="${a.id}">🗑️</button>
+      </div>
+    </div>
+    <div class="act-meta">${meta}</div>
+    ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
+    <div class="act-body">${BODY[a.type](a)}</div>
+  </article>`;
+}
+
+const BODY = {
+  lista(a) {
+    const mine = a.signups.find(s => isMe(s.name));
+    const full = a.max_people > 0 && a.signups.length >= a.max_people;
+    const count = a.max_people ? `${a.signups.length}/${a.max_people}` : `${a.signups.length}`;
+    return `<div class="row" style="margin-bottom:10px">
+        <span class="grow"><b>${count}</b> apuntados ${full ? `<span class="pill full">Completo</span>` : ""}</span>
+        ${mine ? `<button class="btn alt small" type="button" data-action="leave" data-sid="${mine.id}" data-what="${esc(a.title)}" data-name="${esc(mine.name)}">Borrarme</button>`
+               : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" ${full ? "disabled" : ""}>✋ Apuntarme</button>`}
+      </div>
+      <div class="chips">${a.signups.map(s => `<span class="chip${isMe(s.name) ? " me" : ""}">${esc(s.name)} ${removeBtn(s, a.title)}</span>`).join("")
+        || `<span class="muted small">Nadie todavía. ¡Anímate!</span>`}</div>`;
+  },
+
+  equipos(a) {
+    const myTeam = a.signups.find(s => isMe(s.name));
+    const cols = a.options.map(o => {
+      const c = safeColor(o.color);
+      const full = o.max_people > 0 && o.signups.length >= o.max_people;
+      const here = myTeam && myTeam.option_id === o.id;
+      const count = o.max_people ? `${o.signups.length}/${o.max_people}` : o.signups.length;
+      return `<div class="team" style="border-color:${c};background:${c}33">
+        <h3><span>${esc(o.label)}</span><span class="pill" style="background:${c}">${count}</span></h3>
+        ${full ? `<span class="pill full">Completo</span>` : ""}
+        <ul>${o.signups.map(s => `<li class="${isMe(s.name) ? "me" : ""}"><span>${esc(s.name)}</span>${removeBtn(s, a.title)}</li>`).join("")
+          || `<li class="muted">Sin jugadores</li>`}</ul>
+        ${here ? `<span class="center small"><b>¡Estás aquí! ✔</b></span>`
+               : `<button class="btn small" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}" data-label="${esc(o.label)}" ${full ? "disabled" : ""}>Unirme</button>`}
+      </div>`;
+    }).join("");
+    return `<div class="teams">${cols}</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn blue grow" type="button" data-action="auto" data-aid="${a.id}">Elígeme un equipo 🎲</button>
+        <button class="btn alt small" type="button" data-action="balance" data-aid="${a.id}" ${a.signups.length < 2 ? "disabled" : ""}>⚖️ Equilibrar equipos</button>
+      </div>`;
+  },
+
+  votacion(a) {
+    const total = a.signups.length;
+    const mine = a.signups.find(s => isMe(s.name));
+    const rows = a.options.map(o => {
+      const n = o.signups.length, pct = total ? Math.round(n * 100 / total) : 0;
+      const isMine = mine && mine.option_id === o.id;
+      return `<button class="vote${isMine ? " mine" : ""}" type="button" data-action="${isMine ? "noop" : "join"}" data-aid="${a.id}" data-oid="${o.id}">
+        <div class="top"><span>${isMine ? "✔ " : ""}${esc(o.label)}</span><span>${n} ${n === 1 ? "voto" : "votos"}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="voters">${o.signups.map(s => esc(s.name)).join(", ")}</div>
+      </button>`;
+    }).join("");
+    return `${rows}<div class="row small muted"><span class="grow">${total} ${total === 1 ? "voto" : "votos"} · ${mine ? "Toca otra opción para cambiar tu voto" : "Toca una opción para votar"}</span>
+      ${mine ? `<button class="linkbtn" type="button" data-action="leave" data-sid="${mine.id}" data-what="${esc(a.title)}" data-name="${esc(mine.name)}" data-vote="1">Quitar mi voto</button>` : ""}</div>`;
+  },
+
+  turnos(a) {
+    return `<div class="slots">${a.options.map(o => {
+      const mine = o.signups.find(s => isMe(s.name));
+      const full = o.signups.length >= o.max_people;
+      return `<div class="slot${mine ? " mine" : full ? " full" : ""}">
+        <b>${esc(o.label)}</b>
+        <span class="small">${o.signups.length}/${o.max_people} ${full ? (o.max_people === 1 ? "· Ocupado" : "· Completo") : ""}</span>
+        <div class="chips">${o.signups.map(s => `<span class="chip${isMe(s.name) ? " me" : ""}">${esc(s.name)} ${removeBtn(s, a.title + " " + o.label)}</span>`).join("")}</div>
+        ${mine ? `<span class="small"><b>¡Tu turno! ✔</b></span>`
+          : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}" ${full ? "disabled" : ""}>${full ? "Ocupado" : "Reservar"}</button>`}
+      </div>`;
+    }).join("")}</div>`;
+  },
+
+  traer(a) {
+    const pending = a.options.filter(o => !o.signups.length).length;
+    return `<p class="small muted" style="margin-top:0">${pending ? `Faltan <b>${pending}</b> por asignar` : "¡Todo cubierto! 🙌"}</p>
+      <ul class="items">${a.options.map(o => {
+        const s = o.signups[0];
+        if (!s) return `<li class="item"><span class="check">⬜</span><span class="lbl grow">${esc(o.label)}</span>
+          <button class="btn small" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}">Lo traigo yo</button></li>`;
+        const mine = isMe(s.name);
+        return `<li class="item claimed"><span class="check">✅</span><span class="grow"><span class="lbl">${esc(o.label)}</span><br>
+          <span class="small muted">Lo trae <b>${esc(s.name)}</b></span></span>
+          <button class="btn alt small" type="button" data-action="leave" data-sid="${s.id}" data-what="${esc(o.label)}" data-name="${esc(s.name)}" data-release="1">${mine ? "Ya no lo traigo" : "Liberar"}</button></li>`;
+      }).join("")}</ul>`;
+  },
+};
+
+/* ---------------- actions (event delegation) ---------------- */
+function findActivity(id) { return state && state.activities.find(a => a.id === Number(id)); }
+
+async function joinActivity(aid, body) {
+  const name = await ensureName();
+  if (!name) return "";
+  let d = await api("POST", `/api/activities/${aid}/join`, {name, ...body});
+  if (d.confirm) {
+    if (!confirm(d.confirm)) return "";
+    d = await api("POST", `/api/activities/${aid}/join`, {name, option_id: d.option_id, move: true});
+  }
+  return d.message || "¡Hecho!";
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if (!b || b.disabled) return;
+  const {action, aid, oid, sid} = b.dataset;
+  switch (action) {
+    case "not-me":
+      setName(""); rsvp.prefilledFor = null; prefillRsvp(true); $("#r-name").focus(); break;
+    case "set-name":
+      ensureName(); break;
+    case "join":  // team changes ask "¿Cambiar a Equipo X?" (the server sends the question)
+      act(() => joinActivity(aid, oid ? {option_id: Number(oid)} : {}));
+      break;
+    case "auto":
+      act(() => joinActivity(aid, {auto: true})); break;
+    case "balance":
+      if (confirm("¿Repartir a todos los jugadores al azar en equipos equilibrados?"))
+        act(async () => (await api("POST", `/api/activities/${aid}/balance`)).message);
+      break;
+    case "leave": {
+      const who = b.dataset.name, what = b.dataset.what;
+      const q = b.dataset.vote ? "¿Quitar tu voto?"
+        : b.dataset.release ? (isMe(who) ? `¿Ya no traes «${what}»?` : `¿Liberar «${what}» (lo traía ${who})?`)
+        : isMe(who) ? `¿Borrarte de «${what}»?` : `¿Quitar a ${who} de «${what}»?`;
+      if (confirm(q)) act(async () => { await api("DELETE", `/api/signups/${sid}`); return "Hecho ✔"; });
+      break;
+    }
+    case "edit":
+      openActivityForm(findActivity(aid)); break;
+    case "delete": {
+      const a = findActivity(aid);
+      if (a && confirm(`¿Borrar «${a.title}»? Se perderán todas las inscripciones.`))
+        act(async () => { await api("DELETE", `/api/activities/${aid}`); return "Actividad borrada"; });
+      break;
+    }
+  }
+});
+
+$$("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+
+/* ---------------- create / edit activity ---------------- */
+$("#act-types").innerHTML = Object.entries(TYPES).map(([k, t]) =>
+  `<label><input type="radio" name="a-type" value="${k}"><b>${t.icon} ${t.name}</b><span>${t.hint}</span></label>`).join("");
+
+function currentType() { const r = $("input[name=a-type]:checked"); return r ? r.value : "lista"; }
+
+function optRow(type, o = {}, i = 0) {
+  const ph = OPT_TEXT[type] ? OPT_TEXT[type].ph : "";
+  let extra = "";
+  if (type === "equipos") {
+    extra = `<input type="color" value="${esc(safeColor(o.color || TEAM_COLORS[i % TEAM_COLORS.length]))}" aria-label="Color">
+      <input type="number" min="0" max="500" inputmode="numeric" placeholder="máx" value="${o.max_people ? o.max_people : ""}" aria-label="Máximo de jugadores">`;
+  } else if (type === "turnos") {
+    extra = `<input type="number" min="1" max="500" inputmode="numeric" placeholder="pers." value="${o.max_people || 1}" aria-label="Personas por turno">`;
+  }
+  return `<div class="opt-row" data-id="${o.id || ""}">
+    <input type="text" maxlength="60" placeholder="${esc(ph)}" value="${esc(o.label || "")}" aria-label="Nombre">
+    ${extra}
+    <button class="iconbtn" type="button" data-remove-opt aria-label="Quitar">✕</button></div>`;
+}
+
+function readOptions() {
+  const type = currentType();
+  return $$("#a-opts .opt-row").map(r => {
+    const o = {label: $("input[type=text]", r).value};
+    if (r.dataset.id) o.id = Number(r.dataset.id);
+    if (type === "equipos") { o.color = $("input[type=color]", r).value; o.max_people = $("input[type=number]", r).value; }
+    if (type === "turnos") o.max_people = $("input[type=number]", r).value;
+    return o;
+  });
+}
+
+function renderOptions(opts) {
+  const type = currentType();
+  const showOpts = type !== "lista";
+  $("#a-opts-wrap").style.display = showOpts ? "" : "none";
+  $("#a-max-wrap").style.display = showOpts ? "none" : "";
+  if (!showOpts) return;
+  const txt = OPT_TEXT[type];
+  $("#a-opts-label").textContent = txt.label;
+  $("#a-opts-help").textContent = txt.help;
+  $("#a-add-opt").textContent = txt.add;
+  $("#a-presets").innerHTML = type === "equipos"
+    ? Object.keys(PRESETS).map(p => `<button class="btn alt small" type="button" data-preset="${esc(p)}">${esc(p)}</button>`).join("") : "";
+  if (!opts.length) {
+    const n = {equipos: 0, votacion: 2, turnos: 3, traer: 3}[type];
+    opts = type === "equipos" ? PRESETS["Azul vs Rojo"].map(o => ({...o})) : Array.from({length: n}, () => ({}));
+  }
+  $("#a-opts").innerHTML = opts.map((o, i) => optRow(type, o, i)).join("");
+}
+
+$("#act-types").addEventListener("change", () => renderOptions(readOptions().filter(o => o.label.trim())));
+$("#a-add-opt").addEventListener("click", () => {
+  const n = $$("#a-opts .opt-row").length;
+  $("#a-opts").insertAdjacentHTML("beforeend", optRow(currentType(), {}, n));
+  $$("#a-opts .opt-row input[type=text]").pop().focus();
+});
+$("#a-opts").addEventListener("click", e => { const b = e.target.closest("[data-remove-opt]"); if (b) b.closest(".opt-row").remove(); });
+$("#a-presets").addEventListener("click", e => {
+  const b = e.target.closest("[data-preset]"); if (!b) return;
+  const existing = readOptions();
+  // Keep ids of existing rows so editing a team activity renames teams instead of deleting them.
+  const opts = PRESETS[b.dataset.preset].map((p, i) => ({...p, id: existing[i] && existing[i].id, max_people: existing[i] && existing[i].max_people}));
+  $("#a-opts").innerHTML = opts.map((o, i) => optRow("equipos", o, i)).join("");
+});
+
+function openActivityForm(a) {
+  editingId = a ? a.id : null;
+  $("#act-dlg-title").textContent = a ? "Editar actividad" : "Nueva actividad";
+  const type = a ? a.type : "lista";
+  $$("input[name=a-type]").forEach(r => r.checked = r.value === type);
+  $("#a-emoji").value = a ? a.emoji : "";
+  $("#a-title").value = a ? a.title : "";
+  $("#a-desc").value = a ? a.description : "";
+  $("#a-time").value = a ? a.time_text : "";
+  $("#a-loc").value = a ? a.location : "";
+  $("#a-max").value = a && a.max_people ? a.max_people : "";
+  $("#act-err").textContent = "";
+  renderOptions(a ? a.options.map(o => ({id: o.id, label: o.label, color: o.color, max_people: o.max_people})) : []);
+  $("#act-dlg").showModal();
+}
+
+$("#fab").addEventListener("click", () => openActivityForm(null));
+
+$("#act-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = {
+    type: currentType(), emoji: $("#a-emoji").value, title: $("#a-title").value, description: $("#a-desc").value,
+    time_text: $("#a-time").value, location: $("#a-loc").value, max_people: $("#a-max").value,
+    options: readOptions(), created_by: getName(),
+  };
+  if (!body.title.trim()) { $("#act-err").textContent = "Ponle un título 🙂"; return; }
+  if (editingId) {
+    const old = findActivity(editingId);
+    const kept = new Set(body.options.filter(o => o.id).map(o => o.id));
+    const lost = old ? old.options.filter(o => !kept.has(o.id) && o.signups.length) : [];
+    if (lost.length && !confirm(`Vas a quitar ${lost.map(o => "«" + o.label + "»").join(", ")} con gente apuntada. ¿Seguro?`)) return;
+  }
+  $("#act-save").disabled = true;
+  busy++;
+  try {
+    if (editingId) await api("PUT", `/api/activities/${editingId}`, body);
+    else await api("POST", "/api/activities", body);
+    $("#act-dlg").close();
+    toast(editingId ? "Actividad guardada ✔" : "¡Actividad creada! 🎉");
+  } catch (err) {
+    if (!(err instanceof AuthError)) $("#act-err").textContent = err.message;
+  } finally {
+    busy--;
+    $("#act-save").disabled = false;
+    await refresh(true);
+  }
+});
+
+/* ---------------- start ---------------- */
+renderHello();
+refresh(true);
+</script>
+</body>
+</html>
