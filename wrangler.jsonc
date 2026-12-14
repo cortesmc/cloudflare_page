@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "joaquin-cumple",
+  "main": "src/entry.py",
+  "compatibility_flags": ["python_workers"],
+  "compatibility_date": "2026-12-14",
+
+  // Static files (public/index.html) are served directly; only /api/* runs Python.
+  "assets": {
+    "directory": "./public/",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "joaquin-cumple",
+      // Replace with the id printed by `uv run pywrangler d1 create joaquin-cumple`
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+
+  // Party details (edit freely). They are only returned by the API, behind the party code.
+  // The street address is NOT here: set it as the secret PARTY_ADDRESS (see README).
+  "vars": {
+    "PARTY_DATE_TEXT": "Sábado XX de XXXX",
+    "PARTY_TIME_TEXT": "17:00",
+    "PARTY_START_ISO": "2027-03-20T17:00:00+01:00",
+    "PARTY_PLACE": "Casa de los abuelos",
+    "PARTY_WELCOME": "¡Ven a celebrar con nosotros el primer añito de Joaquín! Habrá tarta, juegos y muchas risas. 🎈"
+  },
+
+  "observability": { "enabled": true }
+}

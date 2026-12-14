@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for local development (never commit .dev.vars).
+PARTY_CODE=prueba
+PARTY_ADDRESS="Calle Falsa 123, Madrid"
+PARTY_MAP_URL="https://maps.google.com/?q=Calle+Falsa+123+Madrid"

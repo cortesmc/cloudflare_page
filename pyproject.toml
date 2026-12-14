@@ -1,0 +1,17 @@
+[project]
+name = "joaquin-cumple"
+version = "0.1.0"
+description = "Web del primer cumpleaños de Joaquín (Cloudflare Python Worker + D1)"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
