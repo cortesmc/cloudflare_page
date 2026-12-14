@@ -154,6 +154,7 @@ def test_has_room():
 def test_full_messages():
     assert logic.full_message("equipos") == "Este equipo está completo"
     assert logic.full_message("turnos", 1) == "Este turno ya está ocupado"
+    assert logic.full_message("traer") == "Ya lo trae otra persona 🙂"
 
 
 # ---------------------------------------------------------------- teams

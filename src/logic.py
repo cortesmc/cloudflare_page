@@ -235,6 +235,8 @@ def full_message(activity_type, max_people=0):
         return "Este turno ya está ocupado" if max_people == 1 else "Este turno está completo"
     if activity_type == "lista":
         return "Esta actividad está completa"
+    if activity_type == "traer":
+        return "Ya lo trae otra persona 🙂"
     return "No queda sitio"
 
 
