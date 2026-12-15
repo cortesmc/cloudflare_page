@@ -15,8 +15,8 @@
     {
       "binding": "DB",
       "database_name": "joaquin-cumple",
-      // Replace with the id printed by `uv run pywrangler d1 create joaquin-cumple`
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Created with `uv run pywrangler d1 create joaquin-cumple`
+      "database_id": "bfc6d3bd-17b7-4e77-91b6-f7e8e816cb39"
     }
   ],
 
