@@ -28,20 +28,32 @@ Only `/api/*` runs Python (`assets.run_worker_first` in `wrangler.jsonc`). Every
   - If the code is wrong, the API answers `401` and the page asks for it again. The page remembers the code in `localStorage`.
   - If the secret is not set, the site is open to anyone with the link.
   - The code is not case-sensitive.
-- **Party details** (date, address, welcome message) are only returned by `GET /api/state`, behind the code. They never appear in the public HTML or in the WhatsApp link preview.
-- **Activities have 5 types:**
+- **Admin code.** A second secret, `ADMIN_CODE`, is for the organizers. Enter it with "🔑 Acceso administrador" at the bottom of the page. With it you can:
+  - create, edit and delete activities (the "＋ Nueva actividad" button and ✏️ 🗑️ on each card);
+  - add anyone to an activity ("＋ Añadir persona" on each card), and tap a name to rename that person or move them to another team, slot, category or item (capacity still applies);
+  - remove anyone from an activity, delete RSVPs, and edit or clear guests' messages (✏️ under each message);
+  - balance teams, draw tournament brackets, and change or undo results;
+  - edit the party texts (welcome, date, time, place, address, map link) with "✏️ Editar información";
+  - post, edit and delete announcements ("📢 Avisos").
+  "Salir" (top of the page) goes back to the guest code. The API enforces all of this (`403` for guests).
+- **Guests** (party code) can RSVP, sign up, vote, join teams, mark treasure letters, challenge people and record results. They can only remove their **own** name. Names are not accounts, so this is an honor system: the admin can always fix things. A phone can sign up several people (e.g. your kids) with "＋ Apuntar a otra persona", then pick who you're signing up.
+- **Party details** (date, address, welcome message) are only returned by `GET /api/state`, behind the code. They never appear in the public HTML or in the WhatsApp link preview. Texts edited by the admin are stored in D1 (`meta` table) and override the `vars`/secrets; leaving a field empty goes back to the default.
+- **Activities have 7 types:**
   - **Lista:** a sign-up list, with an optional maximum.
-  - **Equipos:** teams, with "Elígeme un equipo 🎲" and "Equilibrar equipos".
+  - **Equipos:** teams, with "Elígeme un equipo 🎲" and "Equilibrar equipos" (admin). Optionally **mixed**: list groups such as "Jóvenes, Mayores". Each player picks a group when joining, and auto-pick and balancing spread every group evenly over the teams.
   - **Votación:** a vote. One vote per name; voting again changes it.
   - **Turnos:** time slots with a capacity.
   - **Quién trae qué:** items to bring. Each item has one claimer.
+  - **Campeonato:** categories (e.g. Niños, Mayores), one category per person. The admin draws a single-elimination bracket per category (byes when the number isn't a power of 2). Anyone records a winner, who moves to the next round; only the admin can change or undo a result.
+  - **Desafíos:** players sign up and challenge each other 1 vs 1. Anyone records the winner; a ranking (wins, then fewest losses) updates live.
+- **The party's activities** are seeded on first use: Partido Padres e Hijos (fútbol 7), Búsqueda del tesoro J-O-A-Q-U-I-N (a simple sign-up list for the kids), Vóley mixto (jóvenes y mayores), Campeonato de Futbolín (niños y mayores) and Desafíos de Ping-pong. Edit them from admin mode.
 - **All rules are enforced server-side:**
   - Inputs are validated and trimmed in `logic.py`.
   - Capacity is checked and the insert is done in one SQL statement, so two guests can't take the last spot at the same time.
   - "One per name" and "one claimer per item" come from a `UNIQUE` column (`signups.uniq_key`).
   - All SQL is parameterized.
 - **Names** are matched case-insensitively ("ana" = "Ana").
-- **Seed data.** On the first request to an empty database, the example activities are inserted once.
+- **Seed data and upgrades.** On the first request, the party's activities are inserted once. A database from the first version is upgraded in place on the first request (tables rebuilt with their data, see `ensure_schema` in `src/entry.py`), and its old example activities are removed if nobody had signed up to them.
 - **Auto-refresh.** The page refreshes every 20 s, but only while the tab is visible and nobody is typing or has a form open. It also refreshes right after every action.
 
 ## Local development
@@ -61,7 +73,7 @@ uv run pywrangler d1 execute joaquin-cumple --local --file=schema.sql
 uv run pywrangler dev
 ```
 
-Open http://localhost:8787 and enter the code **prueba**, which comes from `.dev.vars`.
+Open http://localhost:8787 and enter the code **prueba**, which comes from `.dev.vars`. For admin mode use **admin** (`ADMIN_CODE` in `.dev.vars`).
 
 Tests:
 
@@ -69,7 +81,7 @@ Tests:
 uv run pytest
 ```
 ```powershell
-uv run python tests/smoke_api.py http://localhost:8787 prueba
+uv run python tests/smoke_api.py http://localhost:8787 prueba admin
 ```
 
 The smoke test (with the dev server running) covers every flow and cleans up its own activities:
@@ -79,7 +91,11 @@ The smoke test (with the dev server running) covers every flow and cleans up its
 - votes: vote and change vote;
 - slots until full;
 - items: claim, release and double claim;
-- RSVP: create and update by name, and totals;
+- RSVP: create and update by name, totals, and admin delete;
+- guests can't manage (403), and can only remove their own name;
+- admin adds people, renames them and moves them between teams/slots/categories, and edits messages;
+- mixed teams, tournament (draw, byes, results, undo) and challenges (ranking);
+- party texts and announcements;
 - editing and deleting activities.
 
 To start the local database from scratch, delete the `.wrangler/state` folder, then apply the schema again.
@@ -146,7 +162,10 @@ uv run pywrangler secret put PARTY_MAP_URL
    ```powershell
    uv run pywrangler secret put PARTY_CODE
    ```
-   Then do the same for `PARTY_ADDRESS` and `PARTY_MAP_URL`.
+   ```powershell
+   uv run pywrangler secret put ADMIN_CODE
+   ```
+   Then do the same for `PARTY_ADDRESS` and `PARTY_MAP_URL`. Use a different, harder code for `ADMIN_CODE` and don't share it in the WhatsApp group.
 6. Deploy:
    ```powershell
    uv run pywrangler deploy
@@ -154,7 +173,7 @@ uv run pywrangler secret put PARTY_MAP_URL
    The first time, wrangler asks you to pick your `workers.dev` subdomain. The site will then be at `https://joaquin-cumple.<subdomain>.workers.dev`.
 7. Smoke-test the live site. `--no-rsvp` is used because RSVPs can't be deleted through the API:
    ```powershell
-   uv run python tests/smoke_api.py https://joaquin-cumple.<subdomain>.workers.dev <code> --no-rsvp
+   uv run python tests/smoke_api.py https://joaquin-cumple.<subdomain>.workers.dev <code> <admin code> --no-rsvp
    ```
 
 ## Automatic deploys from GitHub

@@ -1,4 +1,6 @@
 # Copy this file to .dev.vars for local development (never commit .dev.vars).
 PARTY_CODE=prueba
+# Second code for the organizers: edit/delete activities, remove people, edit texts and announcements.
+ADMIN_CODE=admin
 PARTY_ADDRESS="Calle Falsa 123, Madrid"
 PARTY_MAP_URL="https://maps.google.com/?q=Calle+Falsa+123+Madrid"

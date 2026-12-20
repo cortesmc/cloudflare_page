@@ -177,6 +177,43 @@ article.card{scroll-margin-top:70px}
 .center{text-align:center}
 .empty{padding:16px;text-align:center;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
+
+/* admin, people, announcements */
+.admin-bar{background:var(--ink);color:#fff;border-radius:14px;padding:6px 12px;margin-bottom:8px;font-weight:700;font-size:15px}
+.admin-bar .linkbtn{color:#fff}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.people button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer}
+.people button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow2)}
+.ann{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:10px;border-left:6px solid var(--yellow2);display:flex;gap:8px;align-items:flex-start}
+.ann p{margin:0;white-space:pre-wrap;flex:1}
+.gtag{font-size:11px;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 6px;margin-left:4px;font-weight:700}
+
+.namebtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.banner{background:linear-gradient(90deg,var(--yellow),var(--pink));border-radius:16px;padding:10px 14px;font-weight:800;text-align:center;margin:10px 0}
+
+/* torneo */
+.cat{border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+.cat h3{font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bracket{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;margin-top:10px}
+.round{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px;flex:0 0 auto}
+.round h4{margin:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.match{border:2px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.pl{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:15px;min-height:38px}
+.pl+.pl{border-top:1px dashed var(--line)}
+.pl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl.win{background:var(--green);font-weight:800}
+.pl.lose{color:var(--muted);text-decoration:line-through}
+.pl.tbd span{color:var(--muted);font-style:italic}
+.pl .btn{padding:4px 8px;min-height:30px;font-size:13px;border-radius:10px}
+
+/* retos */
+.pending{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:#fffdf5}
+.pending b{flex:1 1 100%}
+table.rank{width:100%;border-collapse:collapse;margin-top:6px}
+table.rank th,table.rank td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+table.rank td.n,table.rank th.n{text-align:center;width:44px}
+table.rank tr.me td{background:var(--yellow);font-weight:800}
+h4.sub{margin:14px 0 6px;font-size:15px}
 </style>
 </head>
 <body>
@@ -194,6 +231,11 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
 
 <main class="wrap">
   <div id="hello"></div>
+
+  <section id="avisos" hidden>
+    <h2>📢 Avisos</h2>
+    <div id="announcements"></div>
+  </section>
 
   <section id="info">
     <h2>🎉 La fiesta</h2>
@@ -235,29 +277,30 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
     <div id="messages"></div>
   </section>
 
-  <footer>Hecho con 💙 para Joaquín</footer>
+  <footer>Hecho con 💙 para Joaquín<br><button class="linkbtn" type="button" id="admin-link" hidden>🔑 Acceso administrador</button></footer>
 </main>
 
-<button class="btn" id="fab" type="button">＋ Nueva actividad</button>
+<button class="btn" id="fab" type="button" hidden>＋ Nueva actividad</button>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Party code -->
 <dialog id="gate">
   <form class="dlg" id="gate-form" method="dialog">
     <div class="big">🔒🎈</div>
-    <h2 class="center">Código de la fiesta</h2>
-    <p class="center muted">Escribe el código que te hemos enviado por WhatsApp para entrar.</p>
+    <h2 class="center" id="gate-title">Código de la fiesta</h2>
+    <p class="center muted" id="gate-text">Escribe el código que te hemos enviado por WhatsApp para entrar.</p>
     <input type="password" id="gate-code" autocomplete="off" placeholder="Código" required>
     <div class="err-text" id="gate-err"></div>
     <button class="btn block" type="submit">Entrar 🎉</button>
+    <button class="btn alt block" type="button" id="gate-cancel" style="margin-top:8px" hidden>Cancelar</button>
   </form>
 </dialog>
 
 <!-- Ask name -->
 <dialog id="name-dlg">
   <form class="dlg" id="name-form" method="dialog">
-    <h2>¿Cómo te llamas? 👋</h2>
-    <p class="muted small">Lo usamos para apuntarte. Se queda guardado en este móvil.</p>
+    <h2 id="name-title">¿Cómo te llamas? 👋</h2>
+    <p class="muted small" id="name-text">Lo usamos para apuntarte. Se queda guardado en este móvil.</p>
     <input type="text" id="name-input" maxlength="40" placeholder="Tu nombre" required>
     <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Continuar</button></div>
   </form>
@@ -280,6 +323,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
       <div><label class="f" for="a-loc">Lugar <span class="muted small">(opcional)</span></label><input type="text" id="a-loc" maxlength="60" placeholder="Jardín"></div>
     </div>
     <div id="a-max-wrap"><label class="f" for="a-max">Máximo de personas <span class="muted small">(vacío = sin límite)</span></label><input type="number" id="a-max" min="0" max="500" inputmode="numeric"></div>
+    <div id="a-groups-wrap"><label class="f" for="a-groups">Equipos mixtos <span class="muted small">(opcional: grupos separados por comas, p. ej. «Jóvenes, Mayores»)</span></label><input type="text" id="a-groups" maxlength="100" placeholder="Jóvenes, Mayores"></div>
     <div id="a-opts-wrap">
       <label class="f" id="a-opts-label">Opciones</label>
       <div id="a-presets" class="row" style="margin-bottom:8px"></div>
@@ -292,11 +336,80 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:30px 0}
   </form>
 </dialog>
 
+<!-- Admin: add or edit a person in an activity -->
+<dialog id="su-dlg">
+  <form class="dlg" id="su-form" novalidate>
+    <h2 id="su-title">Añadir persona</h2>
+    <p class="muted small" id="su-act"></p>
+    <label class="f" for="su-name">Nombre</label>
+    <input type="text" id="su-name" maxlength="40" placeholder="Nombre" required>
+    <div id="su-opt-wrap"><label class="f" for="su-opt" id="su-opt-label">Equipo</label><select id="su-opt"></select></div>
+    <div id="su-grp-wrap"><label class="f" for="su-grp">Grupo</label><select id="su-grp"></select></div>
+    <div class="err-text" id="su-err"></div>
+    <div class="dlg-actions">
+      <button class="btn alt" type="button" id="su-remove">🗑️ Quitar</button>
+      <button class="btn alt" type="button" data-close>Cancelar</button>
+      <button class="btn" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Admin: edit a guest's message -->
+<dialog id="msg-dlg">
+  <form class="dlg" id="msg-form" novalidate>
+    <h2 id="msg-title">✏️ Mensaje</h2>
+    <p class="muted small">Si lo dejas vacío, el mensaje se borra (la respuesta a «¿Vienes?» se mantiene).</p>
+    <textarea id="msg-text" maxlength="500"></textarea>
+    <div class="err-text" id="msg-err"></div>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- Choose group (mixed teams) -->
+<dialog id="group-dlg">
+  <form class="dlg" method="dialog">
+    <h2>¿En qué grupo juegas? 🏐</h2>
+    <p class="muted small">Los equipos se mezclan a partes iguales.</p>
+    <div class="row" id="group-btns"></div>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button></div>
+  </form>
+</dialog>
+
+<!-- Admin: party texts -->
+<dialog id="settings-dlg">
+  <form class="dlg" id="settings-form" novalidate>
+    <h2>✏️ Información de la fiesta</h2>
+    <p class="muted small">Si dejas un campo vacío se usa el valor por defecto de la configuración.</p>
+    <label class="f" for="s-welcome">Mensaje de bienvenida</label><textarea id="s-welcome" maxlength="600"></textarea>
+    <div class="two">
+      <div><label class="f" for="s-date">Fecha</label><input type="text" id="s-date" maxlength="60" placeholder="Sábado 20 de marzo"></div>
+      <div><label class="f" for="s-time">Hora</label><input type="text" id="s-time" maxlength="20" placeholder="17:00"></div>
+    </div>
+    <label class="f" for="s-start">Inicio para la cuenta atrás</label><input type="text" id="s-start" maxlength="40" placeholder="2027-03-20T17:00:00+01:00">
+    <label class="f" for="s-place">Lugar</label><input type="text" id="s-place" maxlength="80">
+    <label class="f" for="s-address">Dirección</label><input type="text" id="s-address" maxlength="160">
+    <label class="f" for="s-map">Enlace al mapa</label><input type="text" id="s-map" maxlength="500" placeholder="https://maps.google.com/?q=…">
+    <div class="err-text" id="settings-err"></div>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- Admin: announcement -->
+<dialog id="ann-dlg">
+  <form class="dlg" id="ann-form" novalidate>
+    <h2 id="ann-title">📢 Nuevo aviso</h2>
+    <textarea id="ann-text" maxlength="600" placeholder="Ej.: ¡Traed bañador, hay piscina!"></textarea>
+    <div class="err-text" id="ann-err"></div>
+    <div class="dlg-actions"><button class="btn alt" type="button" data-close>Cancelar</button><button class="btn" type="submit">Publicar</button></div>
+  </form>
+</dialog>
+
 <script>
 "use strict";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const LS_CODE = "joaquin_code", LS_NAME = "joaquin_name";
+const LS_CODE = "joaquin_code", LS_NAME = "joaquin_name", LS_PEOPLE = "joaquin_people", LS_ACTIVE = "joaquin_active";
+const LS_PREV_CODE = "joaquin_prev_code";
 const REFRESH_MS = 20000;
 
 const TYPES = {
@@ -305,13 +418,18 @@ const TYPES = {
   votacion: {icon: "🗳️", name: "Votación", hint: "Un voto por persona."},
   turnos:   {icon: "⏰", name: "Turnos", hint: "Franjas horarias con plazas."},
   traer:    {icon: "🧺", name: "Quién trae qué", hint: "Cada cosa la trae una persona."},
+  torneo:   {icon: "🏆", name: "Campeonato", hint: "Categorías y cuadro de eliminatorias."},
+  retos:    {icon: "🏓", name: "Desafíos", hint: "Retos 1 contra 1 y clasificación."},
 };
 const OPT_TEXT = {
   equipos:  {label: "Equipos", add: "＋ Añadir equipo", ph: "Equipo…", help: "Nombre, color y máximo de jugadores (vacío = sin límite)."},
   votacion: {label: "Opciones", add: "＋ Añadir opción", ph: "Opción…", help: ""},
   turnos:   {label: "Turnos", add: "＋ Añadir turno", ph: "17:00–17:15", help: "Franja y número de personas por turno."},
   traer:    {label: "Cosas para traer", add: "＋ Añadir cosa", ph: "Ej.: Tortilla", help: ""},
+  torneo:   {label: "Categorías", add: "＋ Añadir categoría", ph: "Niños", help: "Nombre y máximo de jugadores (vacío = sin límite)."},
 };
+const PARTICIPANT_TYPES = ["lista", "retos"];
+const OPTION_NAME = {equipos: "Equipo", votacion: "Voto", turnos: "Turno", traer: "Cosa que trae", torneo: "Categoría"};
 const PRESETS = {
   "Azul vs Rojo": [{label: "Equipo Azul", color: "#7cb8f2"}, {label: "Equipo Rojo", color: "#f28b8b"}],
   "Mamá vs Papá": [{label: "Equipo Mamá", color: "#f5a3cf"}, {label: "Equipo Papá", color: "#8fd19e"}],
@@ -326,8 +444,18 @@ function esc(v) {
 }
 const nameKey = n => String(n || "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 const getName = () => localStorage.getItem(LS_NAME) || "";
-const myKey = () => nameKey(getName());
-const isMe = n => !!myKey() && nameKey(n) === myKey();
+/* "People" = me plus anyone I sign up from this phone (e.g. my kids). The active one is used to join. */
+function extraPeople() { try { return JSON.parse(localStorage.getItem(LS_PEOPLE) || "[]"); } catch (e) { return []; } }
+function people() { const me = getName(); return me ? [me, ...extraPeople().filter(n => nameKey(n) !== nameKey(me))] : []; }
+function activeName() {
+  const a = localStorage.getItem(LS_ACTIVE) || "";
+  return people().find(n => nameKey(n) === nameKey(a)) || getName();
+}
+const activeKey = () => nameKey(activeName());
+const isMe = n => !!activeKey() && nameKey(n) === activeKey();          // the active person
+const isMine = n => people().some(p => nameKey(p) === nameKey(n));     // any of my people
+const isAdmin = () => !!state && state.role === "admin";
+const canRemove = n => isAdmin() || isMine(n);
 const safeColor = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#c3a3f0";
 
 let toastTimer;
@@ -341,8 +469,9 @@ function toast(msg, err = false) {
 
 class AuthError extends Error {}
 
-async function api(method, path, body) {
-  const headers = {"x-party-code": encodeURIComponent(localStorage.getItem(LS_CODE) || "")};
+async function api(method, path, body, codeOverride) {
+  const code = codeOverride !== undefined ? codeOverride : (localStorage.getItem(LS_CODE) || "");
+  const headers = {"x-party-code": encodeURIComponent(code)};
   if (body !== undefined) headers["content-type"] = "application/json";
   let res;
   try {
@@ -352,7 +481,7 @@ async function api(method, path, body) {
   }
   let data = {};
   try { data = await res.json(); } catch (e) {}
-  if (res.status === 401) { showGate(); throw new AuthError(data.error || "Código incorrecto"); }
+  if (res.status === 401) { if (codeOverride === undefined) showGate(); throw new AuthError(data.error || "Código incorrecto"); }
   if (!res.ok) throw new Error(data.error || "Ups, algo ha fallado. Inténtalo otra vez.");
   return data;
 }
@@ -397,41 +526,81 @@ setInterval(() => { if (document.visibilityState === "visible") refresh(); }, RE
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 
 /* ---------------- party code gate ---------------- */
-function showGate() {
+let gateAdmin = false;  // true: optional admin login (can be cancelled)
+function showGate(admin = false) {
   const g = $("#gate");
-  if (!g.open) {
-    $("#gate-err").textContent = localStorage.getItem(LS_CODE) ? "Ese código no es correcto 🙈" : "";
-    g.showModal();
-    setTimeout(() => $("#gate-code").focus(), 50);
-  }
+  if (g.open) return;
+  gateAdmin = admin;
+  $("#gate-title").textContent = admin ? "Acceso administrador 🔑" : "Código de la fiesta";
+  $("#gate-text").textContent = admin ? "Escribe el código de administrador." : "Escribe el código que te hemos enviado por WhatsApp para entrar.";
+  $("#gate-cancel").hidden = !admin;
+  $("#gate-err").textContent = !admin && localStorage.getItem(LS_CODE) ? "Ese código no es correcto 🙈" : "";
+  g.showModal();
+  setTimeout(() => $("#gate-code").focus(), 50);
 }
-$("#gate").addEventListener("cancel", e => e.preventDefault());  // can't close without a code
+$("#gate").addEventListener("cancel", e => { if (!gateAdmin) e.preventDefault(); });  // the party code is required
+$("#gate-cancel").addEventListener("click", () => $("#gate").close());
 $("#gate-form").addEventListener("submit", async e => {
   e.preventDefault();
   const code = $("#gate-code").value.trim();
   if (!code) return;
+  let data;
+  try {
+    data = await api("GET", "/api/state", undefined, code);
+  } catch (err) {
+    $("#gate-err").textContent = err instanceof AuthError ? "Ese código no es correcto 🙈" : err.message;
+    return;
+  }
+  if (gateAdmin && data.role !== "admin") { $("#gate-err").textContent = "Ese no es el código de administrador 🙈"; return; }
+  if (data.role === "admin" && !gateAdmin) localStorage.removeItem(LS_PREV_CODE);
+  if (gateAdmin) localStorage.setItem(LS_PREV_CODE, localStorage.getItem(LS_CODE) || "");
   localStorage.setItem(LS_CODE, code);
   $("#gate").close();
   $("#gate-code").value = "";
+  if (data.role === "admin") toast("Modo administrador activado 🔑");
   await refresh(true);
 });
+function exitAdmin() {
+  const prev = localStorage.getItem(LS_PREV_CODE);
+  if (prev) localStorage.setItem(LS_CODE, prev); else localStorage.removeItem(LS_CODE);
+  localStorage.removeItem(LS_PREV_CODE);
+  toast("Has salido del modo administrador");
+  refresh(true);
+}
 
 /* ---------------- name ---------------- */
-let nameResolve = null;
-function ensureName() {
-  const n = getName();
-  if (n) return Promise.resolve(n);
+let nameResolve = null, nameForOther = false;
+function askName(other) {
+  nameForOther = other;
+  $("#name-title").textContent = other ? "¿A quién más apuntas? 👶" : "¿Cómo te llamas? 👋";
+  $("#name-text").textContent = other
+    ? "Por ejemplo tu hijo o hija. Luego elige arriba a quién apuntas en cada actividad."
+    : "Lo usamos para apuntarte. Se queda guardado en este móvil.";
   return new Promise(resolve => {
     nameResolve = resolve;
     $("#name-input").value = "";
     $("#name-dlg").showModal();
   });
 }
+/* The name used to join: the active person (asks for my name the first time). */
+function ensureName() {
+  const n = activeName();
+  return n ? Promise.resolve(n) : askName(false);
+}
 $("#name-form").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("#name-input").value.trim().replace(/\s+/g, " ");
   if (!n) return;
-  setName(n);
+  if (nameForOther && getName()) {
+    const list = extraPeople().filter(p => nameKey(p) !== nameKey(n));
+    if (nameKey(n) !== nameKey(getName())) list.push(n);
+    localStorage.setItem(LS_PEOPLE, JSON.stringify(list.slice(-8)));
+    localStorage.setItem(LS_ACTIVE, n);
+    renderHello(); if (state) render();
+    toast(`Ahora apuntas a ${n}`);
+  } else {
+    setName(n);
+  }
   $("#name-dlg").close();
   if (nameResolve) { nameResolve(n); nameResolve = null; }
 });
@@ -439,15 +608,27 @@ $("#name-dlg").addEventListener("close", () => { if (nameResolve) { nameResolve(
 
 function setName(n) {
   if (n) localStorage.setItem(LS_NAME, n); else localStorage.removeItem(LS_NAME);
+  localStorage.removeItem(LS_ACTIVE);
+  if (!n) localStorage.removeItem(LS_PEOPLE);
   renderHello();
   if (state) render();
 }
 
 function renderHello() {
   const n = getName();
-  $("#hello").innerHTML = n
-    ? `<div class="row"><span class="grow">Hola, <b>${esc(n)}</b> 👋</span><button class="linkbtn" type="button" data-action="not-me">No soy ${esc(n)}</button></div>`
-    : `<div class="row"><span class="grow">¡Hola! 👋 ¿Cómo te llamas?</span><button class="btn small" type="button" data-action="set-name">Decir mi nombre</button></div>`;
+  const admin = isAdmin() ? `<div class="admin-bar row"><span class="grow">🔑 Modo administrador</span>
+    <button class="linkbtn" type="button" data-action="exit-admin">Salir</button></div>` : "";
+  const ps = people();
+  const switcher = ps.length > 1
+    ? `<div class="small muted" style="margin-top:6px">Apuntando a:</div><div class="people">${ps.map(p =>
+        `<button type="button" data-action="use-person" data-name="${esc(p)}" aria-pressed="${isMe(p)}">${esc(p)}</button>`).join("")}
+        <button type="button" data-action="add-person">＋ Otra persona</button></div>`
+    : n ? `<div class="people"><button type="button" data-action="add-person">＋ Apuntar a otra persona (p. ej. tu hijo/a)</button></div>` : "";
+  $("#hello").innerHTML = admin + (n
+    ? `<div class="row"><span class="grow">Hola, <b>${esc(n)}</b> 👋</span><button class="linkbtn" type="button" data-action="not-me">No soy ${esc(n)}</button></div>${switcher}`
+    : `<div class="row"><span class="grow">¡Hola! 👋 ¿Cómo te llamas?</span><button class="btn small" type="button" data-action="set-name">Decir mi nombre</button></div>`);
+  $("#fab").hidden = !isAdmin();
+  $("#admin-link").hidden = !(state && state.admin_enabled && !isAdmin());
 }
 
 /* ---------------- RSVP form (static: never re-rendered by refresh) ---------------- */
@@ -469,7 +650,7 @@ $$(".stepper").forEach(s => s.addEventListener("click", e => {
 
 function prefillRsvp(force = false) {
   if (!state) return;
-  const key = myKey();
+  const key = nameKey(getName());
   if (!force && rsvp.prefilledFor === key) return;
   rsvp.prefilledFor = key;
   $("#r-name").value = getName();
@@ -510,6 +691,7 @@ $("#rsvp-form").addEventListener("submit", e => {
 /* ---------------- rendering ---------------- */
 function render() {
   renderHello();
+  renderAnnouncements();
   renderInfo();
   renderTotals();
   renderActivities();
@@ -524,7 +706,8 @@ function renderInfo() {
   $("#info-card").innerHTML = `
     <p style="margin-top:0;font-size:18px">${esc(i.welcome)}</p>
     <p>📅 <b>${esc(i.date_text)}</b><br>🕔 <b>${esc(i.time_text)}</b><br>🏡 <b>${esc(i.place)}</b><br>
-    <span class="muted">${esc(i.address)}</span></p>${map}`;
+    <span class="muted">${esc(i.address)}</span></p>${map}
+    ${isAdmin() ? `<button class="btn alt small" type="button" data-action="edit-info">✏️ Editar información</button>` : ""}`;
   tickCountdown();
 }
 
@@ -544,6 +727,15 @@ function tickCountdown() {
 }
 setInterval(tickCountdown, 1000);
 
+function renderAnnouncements() {
+  const list = state.announcements || [];
+  $("#avisos").hidden = !list.length && !isAdmin();
+  $("#announcements").innerHTML = list.map(n => `<div class="ann"><span aria-hidden="true">📢</span><p>${esc(n.text)}</p>
+      ${isAdmin() ? `<button class="iconbtn" type="button" title="Editar" aria-label="Editar aviso" data-action="edit-ann" data-nid="${n.id}">✏️</button>
+      <button class="iconbtn" type="button" title="Borrar" aria-label="Borrar aviso" data-action="delete-ann" data-nid="${n.id}">🗑️</button>` : ""}</div>`).join("")
+    + (isAdmin() ? `<button class="btn alt small" type="button" data-action="new-ann">＋ Nuevo aviso</button>` : "");
+}
+
 function renderTotals() {
   const t = state.totals;
   const by = s => state.rsvps.filter(r => r.status === s);
@@ -551,7 +743,8 @@ function renderTotals() {
     const rs = by(s);
     if (!rs.length) return "";
     return `<p><b>${title}</b></p><div class="chips">${rs.map(r =>
-      `<span class="chip${isMe(r.name) ? " me" : ""}">${esc(r.name)}${s !== "no" ? ` <span class="muted small">${r.adults}+${r.kids}</span>` : ""}</span>`).join("")}</div>`;
+      `<span class="chip${isMine(r.name) ? " me" : ""}">${esc(r.name)}${s !== "no" ? ` <span class="muted small">${r.adults}+${r.kids}</span>` : ""}${isAdmin()
+        ? ` <button class="x" type="button" title="Borrar" aria-label="Borrar respuesta de ${esc(r.name)}" data-action="delete-rsvp" data-rid="${r.id}" data-name="${esc(r.name)}">×</button>` : ""}</span>`).join("")}</div>`;
   };
   $("#totals-card").innerHTML = `
     <h3>¿Quién viene? 🎈</h3>
@@ -570,17 +763,24 @@ function renderTotals() {
 function renderMessages() {
   const ms = state.messages;
   $("#messages").innerHTML = ms.length
-    ? ms.map(m => `<div class="msg"><p>${esc(m.message)}</p><div class="small muted">— ${esc(m.name)}</div></div>`).join("")
+    ? ms.map(m => `<div class="msg"><p>${esc(m.message)}</p><div class="row small muted"><span class="grow">— ${esc(m.name)}</span>
+        ${isAdmin() ? `<button class="iconbtn" type="button" title="Editar mensaje" aria-label="Editar mensaje de ${esc(m.name)}" data-action="edit-msg" data-rid="${m.id}">✏️</button>` : ""}</div></div>`).join("")
     : `<div class="card empty">Todavía no hay mensajes. ¡Deja el tuyo al confirmar! 💌</div>`;
 }
 
 function renderActivities() {
   const acts = state.activities;
   $("#activities").innerHTML = acts.length ? acts.map(activityCard).join("")
-    : `<div class="card empty">No hay actividades todavía. ¡Crea la primera con «＋ Nueva actividad»!</div>`;
+    : `<div class="card empty">No hay actividades todavía.${isAdmin() ? " ¡Crea la primera con «＋ Nueva actividad»!" : ""}</div>`;
+}
+
+/* A person's name; in admin mode it opens the "edit person" dialog. */
+function nameEl(s) {
+  return isAdmin() ? `<button class="namebtn" type="button" data-action="edit-signup" data-sid="${s.id}" title="Editar">${esc(s.name)}</button>` : esc(s.name);
 }
 
 function removeBtn(s, what) {
+  if (!canRemove(s.name)) return "";
   return `<button class="x" type="button" title="Quitar" aria-label="Quitar a ${esc(s.name)}" data-action="leave" data-sid="${s.id}" data-what="${esc(what)}" data-name="${esc(s.name)}">×</button>`;
 }
 
@@ -595,14 +795,16 @@ function activityCard(a) {
     <div class="act-head">
       <div class="act-emoji" aria-hidden="true">${esc(a.emoji || t.icon)}</div>
       <div class="grow act-title">${esc(a.title)}</div>
-      <div class="act-tools">
+      ${isAdmin() ? `<div class="act-tools">
         <button class="iconbtn" type="button" title="Editar" aria-label="Editar" data-action="edit" data-aid="${a.id}">✏️</button>
         <button class="iconbtn" type="button" title="Borrar" aria-label="Borrar" data-action="delete" data-aid="${a.id}">🗑️</button>
-      </div>
+      </div>` : ""}
     </div>
     <div class="act-meta">${meta}</div>
     ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ""}
     <div class="act-body">${BODY[a.type](a)}</div>
+    ${isAdmin() ? `<div class="row" style="margin-top:12px"><button class="btn alt small" type="button" data-action="add-signup" data-aid="${a.id}">＋ Añadir persona</button>
+      ${a.type !== "votacion" ? `<span class="small muted">Toca un nombre para cambiarlo o moverlo.</span>` : ""}</div>` : ""}
   </article>`;
 }
 
@@ -616,12 +818,13 @@ const BODY = {
         ${mine ? `<button class="btn alt small" type="button" data-action="leave" data-sid="${mine.id}" data-what="${esc(a.title)}" data-name="${esc(mine.name)}">Borrarme</button>`
                : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" ${full ? "disabled" : ""}>✋ Apuntarme</button>`}
       </div>
-      <div class="chips">${a.signups.map(s => `<span class="chip${isMe(s.name) ? " me" : ""}">${esc(s.name)} ${removeBtn(s, a.title)}</span>`).join("")
-        || `<span class="muted small">Nadie todavía. ¡Anímate!</span>`}</div>`;
+      ${chipList(a.signups, a.title)}`;
   },
 
   equipos(a) {
     const myTeam = a.signups.find(s => isMe(s.name));
+    const gcount = o => a.groups.length
+      ? `<div class="small">${a.groups.map(g => `${o.signups.filter(s => s.group === g).length} ${esc(g)}`).join(" · ")}</div>` : "";
     const cols = a.options.map(o => {
       const c = safeColor(o.color);
       const full = o.max_people > 0 && o.signups.length >= o.max_people;
@@ -629,8 +832,8 @@ const BODY = {
       const count = o.max_people ? `${o.signups.length}/${o.max_people}` : o.signups.length;
       return `<div class="team" style="border-color:${c};background:${c}33">
         <h3><span>${esc(o.label)}</span><span class="pill" style="background:${c}">${count}</span></h3>
-        ${full ? `<span class="pill full">Completo</span>` : ""}
-        <ul>${o.signups.map(s => `<li class="${isMe(s.name) ? "me" : ""}"><span>${esc(s.name)}</span>${removeBtn(s, a.title)}</li>`).join("")
+        ${full ? `<span class="pill full">Completo</span>` : ""}${gcount(o)}
+        <ul>${o.signups.map(s => `<li class="${isMe(s.name) ? "me" : ""}"><span>${nameEl(s)}${s.group ? `<span class="gtag">${esc(s.group)}</span>` : ""}</span>${removeBtn(s, a.title)}</li>`).join("")
           || `<li class="muted">Sin jugadores</li>`}</ul>
         ${here ? `<span class="center small"><b>¡Estás aquí! ✔</b></span>`
                : `<button class="btn small" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}" data-label="${esc(o.label)}" ${full ? "disabled" : ""}>Unirme</button>`}
@@ -639,8 +842,8 @@ const BODY = {
     return `<div class="teams">${cols}</div>
       <div class="row" style="margin-top:12px">
         <button class="btn blue grow" type="button" data-action="auto" data-aid="${a.id}">Elígeme un equipo 🎲</button>
-        <button class="btn alt small" type="button" data-action="balance" data-aid="${a.id}" ${a.signups.length < 2 ? "disabled" : ""}>⚖️ Equilibrar equipos</button>
-      </div>`;
+        ${isAdmin() ? `<button class="btn alt small" type="button" data-action="balance" data-aid="${a.id}" ${a.signups.length < 2 ? "disabled" : ""}>⚖️ Equilibrar equipos</button>` : ""}
+      </div>${a.groups.length ? `<p class="small muted">Equipos mixtos: al unirte eliges tu grupo (${a.groups.map(esc).join(" / ")}).</p>` : ""}`;
   },
 
   votacion(a) {
@@ -666,7 +869,7 @@ const BODY = {
       return `<div class="slot${mine ? " mine" : full ? " full" : ""}">
         <b>${esc(o.label)}</b>
         <span class="small">${o.signups.length}/${o.max_people} ${full ? (o.max_people === 1 ? "· Ocupado" : "· Completo") : ""}</span>
-        <div class="chips">${o.signups.map(s => `<span class="chip${isMe(s.name) ? " me" : ""}">${esc(s.name)} ${removeBtn(s, a.title + " " + o.label)}</span>`).join("")}</div>
+        <div class="chips">${o.signups.map(s => `<span class="chip${isMe(s.name) ? " me" : ""}">${nameEl(s)} ${removeBtn(s, a.title + " " + o.label)}</span>`).join("")}</div>
         ${mine ? `<span class="small"><b>¡Tu turno! ✔</b></span>`
           : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}" ${full ? "disabled" : ""}>${full ? "Ocupado" : "Reservar"}</button>`}
       </div>`;
@@ -682,22 +885,128 @@ const BODY = {
           <button class="btn small" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}">Lo traigo yo</button></li>`;
         const mine = isMe(s.name);
         return `<li class="item claimed"><span class="check">✅</span><span class="grow"><span class="lbl">${esc(o.label)}</span><br>
-          <span class="small muted">Lo trae <b>${esc(s.name)}</b></span></span>
-          <button class="btn alt small" type="button" data-action="leave" data-sid="${s.id}" data-what="${esc(o.label)}" data-name="${esc(s.name)}" data-release="1">${mine ? "Ya no lo traigo" : "Liberar"}</button></li>`;
+          <span class="small muted">Lo trae <b>${nameEl(s)}</b></span></span>
+          ${canRemove(s.name) ? `<button class="btn alt small" type="button" data-action="leave" data-sid="${s.id}" data-what="${esc(o.label)}" data-name="${esc(s.name)}" data-release="1">${mine ? "Ya no lo traigo" : "Liberar"}</button>` : ""}</li>`;
       }).join("")}</ul>`;
   },
+
+  torneo(a) {
+    const me = a.signups.find(s => isMe(s.name));
+    return a.options.map(o => {
+      const ms = a.matches.filter(m => m.option_id === o.id);
+      const full = o.max_people > 0 && o.signups.length >= o.max_people;
+      const inBracket = new Set(ms.flatMap(m => [m.p1, m.p2]).filter(Boolean).map(nameKey));
+      const late = ms.length ? o.signups.filter(s => !inBracket.has(nameKey(s.name))) : [];
+      const count = o.max_people ? `${o.signups.length}/${o.max_people}` : o.signups.length;
+      return `<div class="cat">
+        <h3><span class="grow">Categoría ${esc(o.label)}</span><span class="pill">${count} ${o.signups.length === 1 ? "jugador" : "jugadores"}</span>
+          ${full ? `<span class="pill full">Completa</span>` : ""}</h3>
+        <div style="margin:8px 0">${chipList(o.signups, a.title + " · " + o.label, "Nadie todavía.")}</div>
+        <div class="row">
+          ${me ? (me.option_id === o.id ? `<span class="small"><b>¡Estás en esta categoría! ✔</b></span>` : "")
+               : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" data-oid="${o.id}" ${full ? "disabled" : ""}>✋ Apuntarme en ${esc(o.label)}</button>`}
+          ${isAdmin() ? `<button class="btn small blue" type="button" data-action="draw" data-aid="${a.id}" data-oid="${o.id}" data-again="${ms.length ? 1 : ""}"
+              ${o.signups.length < 2 ? "disabled" : ""}>${ms.length ? "🔄 Volver a sortear" : "🎲 Sortear cuadro"}</button>` : ""}
+        </div>
+        ${late.length ? `<p class="small muted">Apuntados después del sorteo: ${late.map(s => esc(s.name)).join(", ")}.${isAdmin() ? " Vuelve a sortear para incluirlos." : ""}</p>` : ""}
+        ${ms.length ? bracket(ms) : `<p class="small muted">${isAdmin() ? "Cuando estén todos, sortea el cuadro." : "El cuadro se sorteará cuando estén todos."}</p>`}
+      </div>`;
+    }).join("");
+  },
+
+  retos(a) {
+    const me = a.signups.find(s => isMe(s.name));
+    const full = a.max_people > 0 && a.signups.length >= a.max_people;
+    const rivals = me ? a.signups.filter(s => !isMe(s.name)) : [];
+    const pending = a.matches.filter(m => !m.winner);
+    const done = a.matches.filter(m => m.winner).slice(-8).reverse();
+    const winBtn = (m, w) => `<button class="btn small green" type="button" data-action="result" data-mid="${m.id}" data-w="${w}"
+      data-label="${esc(w === 1 ? m.p1 : m.p2)}">Ganó ${esc(w === 1 ? m.p1 : m.p2)}</button>`;
+    return `<div class="row" style="margin-bottom:8px">
+        <span class="grow"><b>${a.max_people ? `${a.signups.length}/${a.max_people}` : a.signups.length}</b> jugadores ${full ? `<span class="pill full">Completo</span>` : ""}</span>
+        ${me ? "" : `<button class="btn small green" type="button" data-action="join" data-aid="${a.id}" ${full ? "disabled" : ""}>✋ Apuntarme</button>`}
+      </div>
+      ${chipList(a.signups, a.title)}
+      ${me && rivals.length ? `<div class="row" style="margin-top:12px">
+          <select id="rival-${a.id}" class="grow" style="width:auto;flex:1 1 160px" aria-label="Rival">
+            <option value="">Elige a quién retar…</option>${rivals.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join("")}</select>
+          <button class="btn small" type="button" data-action="challenge" data-aid="${a.id}">🏓 ¡Desafiar!</button></div>`
+        : me ? `<p class="small muted">Cuando se apunte alguien más podrás retarle.</p>` : ""}
+      ${pending.length ? `<h4 class="sub">⏳ Retos pendientes</h4>${pending.map(m => `<div class="pending">
+          <b>${esc(m.p1)} 🆚 ${esc(m.p2)}</b>${winBtn(m, 1)}${winBtn(m, 2)}
+          ${isAdmin() || isMine(m.p1) || isMine(m.p2) ? `<button class="linkbtn" type="button" data-action="cancel-match" data-mid="${m.id}"
+            data-name="${esc(isMine(m.p1) ? m.p1 : m.p2)}">Cancelar</button>` : ""}</div>`).join("")}` : ""}
+      ${a.ranking.length ? `<h4 class="sub">🏅 Clasificación</h4><table class="rank"><thead><tr><th class="n">#</th><th>Jugador</th><th class="n">G</th><th class="n">P</th></tr></thead>
+        <tbody>${a.ranking.map(r => `<tr class="${isMe(r.name) ? "me" : ""}"><td class="n">${r.played ? r.position : "–"}</td><td>${esc(r.name)}</td>
+          <td class="n">${r.wins}</td><td class="n">${r.losses}</td></tr>`).join("")}</tbody></table>` : ""}
+      ${done.length ? `<h4 class="sub">📋 Últimos resultados</h4>${done.map(m => {
+          const [w, l] = m.winner === 1 ? [m.p1, m.p2] : [m.p2, m.p1];
+          return `<div class="row small"><span class="grow">🏓 <b>${esc(w)}</b> ganó a ${esc(l)}</span>
+            ${isAdmin() ? `<button class="linkbtn" type="button" data-action="result" data-mid="${m.id}" data-w="0">Deshacer</button>
+              <button class="linkbtn" type="button" data-action="cancel-match" data-mid="${m.id}">Borrar</button>` : ""}</div>`;
+        }).join("")}` : ""}`;
+  },
 };
+
+function chipList(signups, what, empty = "Nadie todavía. ¡Anímate!") {
+  return `<div class="chips">${signups.map(s => `<span class="chip${isMine(s.name) ? " me" : ""}">${nameEl(s)} ${removeBtn(s, what)}</span>`).join("")
+    || `<span class="muted small">${empty}</span>`}</div>`;
+}
+
+function roundName(r, total) {
+  return ({0: "Final", 1: "Semifinales", 2: "Cuartos", 3: "Octavos"})[total - r] || `Ronda ${r}`;
+}
+
+function bracket(ms) {
+  const total = Math.max(...ms.map(m => m.round));
+  const final = ms.find(m => m.round === total);
+  const champ = final && final.winner ? (final.winner === 1 ? final.p1 : final.p2) : "";
+  const line = (m, side) => {
+    const name = side === 1 ? m.p1 : m.p2;
+    if (!name) return `<div class="pl tbd"><span>${m.round === 1 ? "pasa directo" : "por decidir"}</span></div>`;
+    const cls = m.winner ? (m.winner === side ? " win" : " lose") : "";
+    const btn = !m.winner && m.p1 && m.p2
+      ? `<button class="btn green" type="button" data-action="result" data-mid="${m.id}" data-w="${side}" data-label="${esc(name)}">Ganó</button>` : "";
+    return `<div class="pl${cls}"><span>${m.winner === side ? "🏆 " : ""}${esc(name)}</span>${btn}</div>`;
+  };
+  const cols = [];
+  for (let r = 1; r <= total; r++) {
+    cols.push(`<div class="round"><h4>${roundName(r, total)}</h4>${ms.filter(m => m.round === r).map(m => `<div class="match">${line(m, 1)}${line(m, 2)}
+      ${isAdmin() && m.winner && m.p2 ? `<div class="pl"><button class="linkbtn" type="button" data-action="result" data-mid="${m.id}" data-w="0">↺ Deshacer</button></div>` : ""}</div>`).join("")}</div>`);
+  }
+  return `${champ ? `<div class="banner">🏆 ¡${esc(champ)} es campeón/a! 🏆</div>` : ""}<div class="bracket">${cols.join("")}</div>`;
+}
 
 /* ---------------- actions (event delegation) ---------------- */
 function findActivity(id) { return state && state.activities.find(a => a.id === Number(id)); }
 
+let groupResolve = null;
+function chooseGroup(groups) {
+  $("#group-btns").innerHTML = groups.map(g => `<button class="btn grow" type="button" data-group="${esc(g)}">${esc(g)}</button>`).join("");
+  return new Promise(resolve => { groupResolve = resolve; $("#group-dlg").showModal(); });
+}
+$("#group-btns").addEventListener("click", e => {
+  const b = e.target.closest("[data-group]"); if (!b) return;
+  const r = groupResolve; groupResolve = null;
+  $("#group-dlg").close();
+  if (r) r(b.dataset.group);
+});
+$("#group-dlg").addEventListener("close", () => { if (groupResolve) { groupResolve(""); groupResolve = null; } });
+
 async function joinActivity(aid, body) {
   const name = await ensureName();
   if (!name) return "";
+  const a = findActivity(aid);
+  if (a && a.type === "equipos" && a.groups.length) {
+    const mine = a.signups.find(s => isMe(s.name));
+    const group = mine && mine.group ? mine.group : await chooseGroup(a.groups);
+    if (!group) return "";
+    body = {...body, group};
+  }
   let d = await api("POST", `/api/activities/${aid}/join`, {name, ...body});
   if (d.confirm) {
     if (!confirm(d.confirm)) return "";
-    d = await api("POST", `/api/activities/${aid}/join`, {name, option_id: d.option_id, move: true});
+    d = await api("POST", `/api/activities/${aid}/join`, {name, option_id: d.option_id, move: true, group: body.group});
   }
   return d.message || "¡Hecho!";
 }
@@ -705,12 +1014,60 @@ async function joinActivity(aid, body) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-action]");
   if (!b || b.disabled) return;
-  const {action, aid, oid, sid} = b.dataset;
+  const {action, aid, oid, sid, mid, nid, rid} = b.dataset;
   switch (action) {
     case "not-me":
       setName(""); rsvp.prefilledFor = null; prefillRsvp(true); $("#r-name").focus(); break;
     case "set-name":
       ensureName(); break;
+    case "add-person":
+      askName(true); break;
+    case "use-person":
+      localStorage.setItem(LS_ACTIVE, b.dataset.name); renderHello(); if (state) render(); break;
+    case "exit-admin":
+      exitAdmin(); break;
+    case "add-signup":
+      openSignup(findActivity(aid), null); break;
+    case "edit-signup": {
+      const found = findSignup(sid);
+      if (found) openSignup(found.activity, found.signup);
+      break;
+    }
+    case "edit-msg":
+      openMessage(state.messages.find(m => m.id === Number(rid))); break;
+    case "draw":
+      if (!b.dataset.again || confirm("¿Volver a sortear? Se borrarán los resultados de esta categoría."))
+        act(async () => (await api("POST", `/api/activities/${aid}/draw`, {option_id: Number(oid)})).message);
+      break;
+    case "challenge": {
+      const rival = $(`#rival-${aid}`).value;
+      if (!rival) { toast("Elige a quién retar 🙂", true); break; }
+      act(async () => (await api("POST", `/api/activities/${aid}/challenge`, {name: activeName(), opponent: rival})).message);
+      break;
+    }
+    case "result": {
+      const w = Number(b.dataset.w);
+      const q = w ? `¿Ganó ${b.dataset.label}?` : "¿Deshacer este resultado?";
+      if (confirm(q)) act(async () => (await api("POST", `/api/matches/${mid}/result`, {winner: w})).message);
+      break;
+    }
+    case "cancel-match":
+      if (confirm("¿Borrar este reto?"))
+        act(async () => (await api("DELETE", `/api/matches/${mid}`, {name: b.dataset.name || activeName()})).message);
+      break;
+    case "edit-info":
+      openSettings(); break;
+    case "new-ann":
+      openAnnouncement(null); break;
+    case "edit-ann":
+      openAnnouncement((state.announcements || []).find(n => n.id === Number(nid))); break;
+    case "delete-ann":
+      if (confirm("¿Borrar este aviso?")) act(async () => (await api("DELETE", `/api/announcements/${nid}`)).message);
+      break;
+    case "delete-rsvp":
+      if (confirm(`¿Borrar la respuesta de ${b.dataset.name}? También se borra su mensaje.`))
+        act(async () => (await api("DELETE", `/api/rsvps/${rid}`)).message);
+      break;
     case "join":  // team changes ask "¿Cambiar a Equipo X?" (the server sends the question)
       act(() => joinActivity(aid, oid ? {option_id: Number(oid)} : {}));
       break;
@@ -725,7 +1082,7 @@ document.addEventListener("click", e => {
       const q = b.dataset.vote ? "¿Quitar tu voto?"
         : b.dataset.release ? (isMe(who) ? `¿Ya no traes «${what}»?` : `¿Liberar «${what}» (lo traía ${who})?`)
         : isMe(who) ? `¿Borrarte de «${what}»?` : `¿Quitar a ${who} de «${what}»?`;
-      if (confirm(q)) act(async () => { await api("DELETE", `/api/signups/${sid}`); return "Hecho ✔"; });
+      if (confirm(q)) act(async () => { await api("DELETE", `/api/signups/${sid}`, {name: who}); return "Hecho ✔"; });
       break;
     }
     case "edit":
@@ -755,6 +1112,8 @@ function optRow(type, o = {}, i = 0) {
       <input type="number" min="0" max="500" inputmode="numeric" placeholder="máx" value="${o.max_people ? o.max_people : ""}" aria-label="Máximo de jugadores">`;
   } else if (type === "turnos") {
     extra = `<input type="number" min="1" max="500" inputmode="numeric" placeholder="pers." value="${o.max_people || 1}" aria-label="Personas por turno">`;
+  } else if (type === "torneo") {
+    extra = `<input type="number" min="0" max="500" inputmode="numeric" placeholder="máx" value="${o.max_people ? o.max_people : ""}" aria-label="Máximo de jugadores">`;
   }
   return `<div class="opt-row" data-id="${o.id || ""}">
     <input type="text" maxlength="60" placeholder="${esc(ph)}" value="${esc(o.label || "")}" aria-label="Nombre">
@@ -768,16 +1127,17 @@ function readOptions() {
     const o = {label: $("input[type=text]", r).value};
     if (r.dataset.id) o.id = Number(r.dataset.id);
     if (type === "equipos") { o.color = $("input[type=color]", r).value; o.max_people = $("input[type=number]", r).value; }
-    if (type === "turnos") o.max_people = $("input[type=number]", r).value;
+    if (type === "turnos" || type === "torneo") o.max_people = $("input[type=number]", r).value;
     return o;
   });
 }
 
 function renderOptions(opts) {
   const type = currentType();
-  const showOpts = type !== "lista";
+  const showOpts = !["lista", "retos"].includes(type);
   $("#a-opts-wrap").style.display = showOpts ? "" : "none";
-  $("#a-max-wrap").style.display = showOpts ? "none" : "";
+  $("#a-max-wrap").style.display = PARTICIPANT_TYPES.includes(type) ? "" : "none";
+  $("#a-groups-wrap").style.display = type === "equipos" ? "" : "none";
   if (!showOpts) return;
   const txt = OPT_TEXT[type];
   $("#a-opts-label").textContent = txt.label;
@@ -786,7 +1146,7 @@ function renderOptions(opts) {
   $("#a-presets").innerHTML = type === "equipos"
     ? Object.keys(PRESETS).map(p => `<button class="btn alt small" type="button" data-preset="${esc(p)}">${esc(p)}</button>`).join("") : "";
   if (!opts.length) {
-    const n = {equipos: 0, votacion: 2, turnos: 3, traer: 3}[type];
+    const n = {equipos: 0, votacion: 2, turnos: 3, traer: 3, torneo: 2}[type];
     opts = type === "equipos" ? PRESETS["Azul vs Rojo"].map(o => ({...o})) : Array.from({length: n}, () => ({}));
   }
   $("#a-opts").innerHTML = opts.map((o, i) => optRow(type, o, i)).join("");
@@ -818,6 +1178,7 @@ function openActivityForm(a) {
   $("#a-time").value = a ? a.time_text : "";
   $("#a-loc").value = a ? a.location : "";
   $("#a-max").value = a && a.max_people ? a.max_people : "";
+  $("#a-groups").value = a ? a.groups.join(", ") : "";
   $("#act-err").textContent = "";
   renderOptions(a ? a.options.map(o => ({id: o.id, label: o.label, color: o.color, max_people: o.max_people})) : []);
   $("#act-dlg").showModal();
@@ -830,7 +1191,7 @@ $("#act-form").addEventListener("submit", async e => {
   const body = {
     type: currentType(), emoji: $("#a-emoji").value, title: $("#a-title").value, description: $("#a-desc").value,
     time_text: $("#a-time").value, location: $("#a-loc").value, max_people: $("#a-max").value,
-    options: readOptions(), created_by: getName(),
+    options: readOptions(), created_by: getName(), groups: $("#a-groups").value,
   };
   if (!body.title.trim()) { $("#act-err").textContent = "Ponle un título 🙂"; return; }
   if (editingId) {
@@ -853,6 +1214,128 @@ $("#act-form").addEventListener("submit", async e => {
     $("#act-save").disabled = false;
     await refresh(true);
   }
+});
+
+/* ---------------- admin: party texts and announcements ---------------- */
+const SETTING_FIELDS = {welcome: "#s-welcome", date_text: "#s-date", time_text: "#s-time", start_iso: "#s-start",
+                        place: "#s-place", address: "#s-address", map_url: "#s-map"};
+function openSettings() {
+  for (const [k, sel] of Object.entries(SETTING_FIELDS)) $(sel).value = state.info[k] || "";
+  $("#settings-err").textContent = "";
+  $("#settings-dlg").showModal();
+}
+async function submitDialog(dlg, errSel, fn) {
+  busy++;
+  try {
+    const d = await fn();
+    $(dlg).close();
+    toast(d.message || "Guardado ✔");
+  } catch (err) {
+    if (!(err instanceof AuthError)) $(errSel).textContent = err.message;
+  } finally {
+    busy--;
+    await refresh(true);
+  }
+}
+$("#settings-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const body = {};
+  for (const [k, sel] of Object.entries(SETTING_FIELDS)) body[k] = $(sel).value;
+  submitDialog("#settings-dlg", "#settings-err", () => api("PUT", "/api/settings", body));
+});
+
+let editingAnn = null;
+function openAnnouncement(n) {
+  editingAnn = n ? n.id : null;
+  $("#ann-title").textContent = n ? "📢 Editar aviso" : "📢 Nuevo aviso";
+  $("#ann-text").value = n ? n.text : "";
+  $("#ann-err").textContent = "";
+  $("#ann-dlg").showModal();
+}
+$("#ann-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const body = {text: $("#ann-text").value};
+  submitDialog("#ann-dlg", "#ann-err", () => editingAnn
+    ? api("PUT", `/api/announcements/${editingAnn}`, body) : api("POST", "/api/announcements", body));
+});
+$("#admin-link").addEventListener("click", () => showGate(true));
+
+/* ---------------- admin: add / edit a person, edit a message ---------------- */
+function findSignup(sid) {
+  for (const a of state.activities) {
+    const s = a.signups.find(x => x.id === Number(sid));
+    if (s) return {activity: a, signup: s};
+  }
+  return null;
+}
+
+let suActivity = null, suSignup = null;
+function openSignup(a, s) {
+  if (!a) return;
+  suActivity = a; suSignup = s;
+  $("#su-title").textContent = s ? "✏️ Editar persona" : "＋ Añadir persona";
+  $("#su-act").textContent = `${a.emoji || TYPES[a.type].icon} ${a.title}`;
+  $("#su-name").value = s ? s.name : "";
+  const hasOpts = !PARTICIPANT_TYPES.includes(a.type);
+  $("#su-opt-wrap").hidden = !hasOpts;
+  $("#su-opt-label").textContent = OPTION_NAME[a.type] || "Opción";
+  $("#su-opt").innerHTML = (s ? "" : `<option value="">Elige…</option>`) + a.options.map(o => {
+    const n = o.signups.length, max = a.type === "traer" ? 1 : a.type === "votacion" ? 0 : o.max_people;
+    return `<option value="${o.id}">${esc(o.label)}${max ? ` (${n}/${max})` : ""}</option>`;
+  }).join("");
+  if (s && hasOpts) $("#su-opt").value = String(s.option_id);
+  const groups = a.type === "equipos" ? a.groups : [];
+  $("#su-grp-wrap").hidden = !groups.length;
+  $("#su-grp").innerHTML = (s && s.group ? "" : `<option value="">Elige…</option>`) + groups.map(g => `<option>${esc(g)}</option>`).join("");
+  if (s && s.group) $("#su-grp").value = s.group;
+  $("#su-remove").hidden = !s;
+  $("#su-err").textContent = "";
+  $("#su-dlg").showModal();
+  setTimeout(() => $("#su-name").focus(), 50);
+}
+
+$("#su-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const a = suActivity, s = suSignup;
+  const name = $("#su-name").value.trim().replace(/\s+/g, " ");
+  if (!name) { $("#su-err").textContent = "Escribe un nombre 🙂"; return; }
+  const body = {name};
+  if (!$("#su-opt-wrap").hidden) {
+    if (!$("#su-opt").value) { $("#su-err").textContent = `Elige ${(OPTION_NAME[a.type] || "una opción").toLowerCase()} 🙂`; return; }
+    body.option_id = Number($("#su-opt").value);
+  }
+  if (!$("#su-grp-wrap").hidden) {
+    if (!$("#su-grp").value) { $("#su-err").textContent = "Elige el grupo 🙂"; return; }
+    body.group = $("#su-grp").value;
+  }
+  submitDialog("#su-dlg", "#su-err", async () => {
+    if (s) return api("PUT", `/api/signups/${s.id}`, body);
+    let d = await api("POST", `/api/activities/${a.id}/join`, body);
+    if (d.confirm) {  // already in another team
+      if (!confirm(d.confirm)) return {message: "Sin cambios"};
+      d = await api("POST", `/api/activities/${a.id}/join`, {...body, move: true});
+    }
+    return d;
+  });
+});
+$("#su-remove").addEventListener("click", () => {
+  const s = suSignup;
+  if (!s || !confirm(`¿Quitar a ${s.name} de «${suActivity.title}»?`)) return;
+  submitDialog("#su-dlg", "#su-err", async () => { await api("DELETE", `/api/signups/${s.id}`); return {message: "Hecho ✔"}; });
+});
+
+let editingMsg = null;
+function openMessage(m) {
+  if (!m) return;
+  editingMsg = m.id;
+  $("#msg-title").textContent = `✏️ Mensaje de ${m.name}`;
+  $("#msg-text").value = m.message;
+  $("#msg-err").textContent = "";
+  $("#msg-dlg").showModal();
+}
+$("#msg-form").addEventListener("submit", e => {
+  e.preventDefault();
+  submitDialog("#msg-dlg", "#msg-err", () => api("PUT", `/api/rsvps/${editingMsg}`, {message: $("#msg-text").value}));
 });
 
 /* ---------------- start ---------------- */

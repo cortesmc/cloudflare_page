@@ -8,12 +8,17 @@ import random
 import re
 import unicodedata
 
-TYPES = ("lista", "equipos", "votacion", "turnos", "traer")
+TYPES = ("lista", "equipos", "votacion", "turnos", "traer", "torneo", "retos")
 STATUSES = ("si", "no", "tal_vez")
 
-# Minimum number of options each type needs (lista has none).
-MIN_OPTIONS = {"lista": 0, "equipos": 2, "votacion": 2, "turnos": 1, "traer": 1}
+# Minimum number of options each type needs (lista and retos have none).
+#   torneo: the categories (e.g. Niños, Mayores)
+MIN_OPTIONS = {"lista": 0, "equipos": 2, "votacion": 2, "turnos": 1, "traer": 1,
+               "torneo": 1, "retos": 0}
+# Types where people sign up once per activity, with an activity-wide "max people".
+PARTICIPANT_TYPES = ("lista", "retos")
 MAX_OPTIONS = 20
+MAX_GROUPS = 4
 
 LIMITS = {
     "name": 40,
@@ -24,6 +29,14 @@ LIMITS = {
     "location": 60,
     "label": 60,
     "message": 500,
+    "group": 20,
+    "announcement": 600,
+    "welcome": 600,
+    "date_text": 60,
+    "place": 80,
+    "address": 160,
+    "map_url": 500,
+    "start_iso": 40,
 }
 MAX_PEOPLE = 500  # upper bound for any "max people" field
 MAX_GUESTS = 20   # per RSVP, adults and kids
@@ -114,7 +127,7 @@ def name_key(name):
 
 def uniq_key(activity_type, activity_id, option_id, key):
     """The value stored in signups.uniq_key (UNIQUE) that enforces each type's rule."""
-    if activity_type in ("lista", "equipos", "votacion"):
+    if activity_type in ("lista", "equipos", "votacion", "torneo", "retos"):
         return f"{activity_id}:{key}"
     if activity_type == "turnos":
         return f"{activity_id}:{option_id}:{key}"
@@ -167,15 +180,18 @@ def validate_activity(data):
         "time_text": clean_text(data.get("time_text"), "time_text", LIMITS["time_text"], label="Hora"),
         "location": clean_text(data.get("location"), "location", LIMITS["location"], label="Lugar"),
         "max_people": 0,
+        "groups": "",
         "created_by": clean_text(data.get("created_by"), "created_by", LIMITS["name"], label="Nombre"),
     }
-    if atype == "lista":
+    if atype in PARTICIPANT_TYPES:
         out["max_people"] = clean_int(data.get("max_people"), "Máximo de personas", 0, MAX_PEOPLE, default=0)
+    if atype == "equipos":
+        out["groups"] = clean_groups(data.get("groups"))
 
     raw_options = data.get("options") or []
     if not isinstance(raw_options, list):
         raise ValidationError("Opciones no válidas.")
-    if atype == "lista":
+    if atype in ("lista", "retos"):
         raw_options = []
     if len(raw_options) > MAX_OPTIONS:
         raise ValidationError(f"Máximo {MAX_OPTIONS} opciones.")
@@ -203,14 +219,72 @@ def validate_activity(data):
             opt["max_people"] = clean_int(raw.get("max_people"), "Máximo por equipo", 0, MAX_PEOPLE, default=0)
         elif atype == "turnos":
             opt["max_people"] = clean_int(raw.get("max_people"), "Personas por turno", 1, MAX_PEOPLE, default=1)
+        elif atype == "torneo":
+            opt["max_people"] = clean_int(raw.get("max_people"), "Máximo por categoría", 0, MAX_PEOPLE, default=0)
         options.append(opt)
 
     need = MIN_OPTIONS[atype]
     if len(options) < need:
-        names = {"equipos": "equipos", "votacion": "opciones", "turnos": "turnos", "traer": "cosas"}
+        names = {"equipos": "equipos", "votacion": "opciones", "turnos": "turnos", "traer": "cosas",
+                 "torneo": "categorías"}
         raise ValidationError(f"Añade al menos {need} {names[atype]}.")
     out["options"] = options
     return out
+
+
+def clean_groups(value):
+    """Groups to mix in team activities, e.g. "Jóvenes, Mayores". Returns "A,B" or ""."""
+    if value is None or value == "":
+        return ""
+    if isinstance(value, list):
+        parts = value
+    elif isinstance(value, str):
+        parts = value.split(",")
+    else:
+        raise ValidationError("Grupos no válidos.")
+    groups, seen = [], set()
+    for part in parts:
+        g = clean_text(part, "group", LIMITS["group"], label="Grupo")
+        if not g:
+            continue
+        if name_key(g) in seen:
+            raise ValidationError(f"El grupo «{g}» está repetido.")
+        seen.add(name_key(g))
+        groups.append(g)
+    if len(groups) == 1:
+        raise ValidationError("Para mezclar hacen falta al menos 2 grupos.")
+    if len(groups) > MAX_GROUPS:
+        raise ValidationError(f"Máximo {MAX_GROUPS} grupos.")
+    return ",".join(groups)
+
+
+def split_groups(groups):
+    return [g for g in (groups or "").split(",") if g]
+
+
+def clean_group(value, groups):
+    """The group a player picks when joining a mixed team activity ("" when it has none)."""
+    allowed = split_groups(groups)
+    if not allowed:
+        return ""
+    for g in allowed:
+        if isinstance(value, str) and name_key(value) == name_key(g):
+            return g
+    raise ValidationError(f"Elige tu grupo: {' o '.join(allowed)}.")
+
+
+def has_options(activity_type):
+    """Types whose sign-ups belong to an option (team, slot, item, vote, category)."""
+    return activity_type not in PARTICIPANT_TYPES
+
+
+def option_capacity(activity_type, option_max):
+    """Max sign-ups for one option of this type (0 = unlimited)."""
+    if activity_type == "traer":
+        return 1
+    if activity_type == "votacion":
+        return 0
+    return option_max
 
 
 def check_option_ids(options, existing_ids):
@@ -233,38 +307,47 @@ def full_message(activity_type, max_people=0):
         return "Este equipo está completo"
     if activity_type == "turnos":
         return "Este turno ya está ocupado" if max_people == 1 else "Este turno está completo"
-    if activity_type == "lista":
+    if activity_type in ("lista", "retos"):
         return "Esta actividad está completa"
+    if activity_type == "torneo":
+        return "Esta categoría está completa"
     if activity_type == "traer":
         return "Ya lo trae otra persona 🙂"
     return "No queda sitio"
 
 
-def pick_team(teams, counts, rng=None, exclude=None):
+def pick_team(teams, counts, rng=None, exclude=None, group_counts=None):
     """Choose the team with the fewest players that still has room. Random on ties.
 
     teams:  list of dicts with "id" and "max_people"
     counts: dict team_id -> current player count
     exclude: team id to ignore (e.g. the player's current team)
+    group_counts: for mixed teams, dict team_id -> players of the joiner's group already
+                  there; the team with fewest of that group wins, then fewest overall.
     Returns a team id, or None if every team is full.
     """
     rng = rng or random
+    group_counts = group_counts or {}
     candidates = [
         t for t in teams
         if t["id"] != exclude and has_room(counts.get(t["id"], 0), t["max_people"])
     ]
     if not candidates:
         return None
-    fewest = min(counts.get(t["id"], 0) for t in candidates)
-    tied = [t["id"] for t in candidates if counts.get(t["id"], 0) == fewest]
+    score = lambda t: (group_counts.get(t["id"], 0), counts.get(t["id"], 0))
+    best = min(score(t) for t in candidates)
+    tied = [t["id"] for t in candidates if score(t) == best]
     return rng.choice(tied)
 
 
-def balance_teams(player_ids, teams, rng=None):
+def balance_teams(player_ids, teams, rng=None, groups=None):
     """Shuffle players into teams as evenly as possible, respecting each team's max.
 
+    groups: optional dict player_id -> group (e.g. "Jóvenes"/"Mayores"); each group is then
+            spread evenly over the teams too (mixed teams).
     Returns dict player_id -> team_id. Raises ValidationError if they do not fit.
     """
+    groups = groups or {}
     rng = rng or random
     if not teams:
         raise ValidationError("Esta actividad no tiene equipos.")
@@ -279,17 +362,149 @@ def balance_teams(player_ids, teams, rng=None):
 
     players = list(player_ids)
     rng.shuffle(players)
+    players.sort(key=lambda p: groups.get(p, ""))  # deal one group at a time (stable: still shuffled)
     order = list(teams)
     rng.shuffle(order)  # so the "extra" player does not always land in the first team
     counts = {t["id"]: 0 for t in teams}
+    group_counts = {}
     result = {}
     for pid in players:
+        g = groups.get(pid, "")
         open_teams = [t for t in order if has_room(counts[t["id"]], t["max_people"])]
-        fewest = min(counts[t["id"]] for t in open_teams)
-        team = next(t for t in open_teams if counts[t["id"]] == fewest)
+        score = lambda t: (group_counts.get((t["id"], g), 0), counts[t["id"]])
+        team = min(open_teams, key=score)  # first in shuffled order on ties
         result[pid] = team["id"]
         counts[team["id"]] += 1
+        group_counts[(team["id"], g)] = group_counts.get((team["id"], g), 0) + 1
     return result
+
+
+# ---------------------------------------------------------------- tournaments (torneo)
+
+def make_bracket(names, rng=None):
+    """Single-elimination bracket for one category.
+
+    Returns a list of matches {"round", "slot", "p1", "p2", "winner"} for every round
+    (round 1 = first round, the last round is the final). Later rounds start empty and
+    are filled as winners advance. Players without a rival get a bye (p2 = "") and
+    advance at once. Byes are spread over the first round, never two in one match.
+    """
+    rng = rng or random
+    players = list(names)
+    n = len(players)
+    if n < 2:
+        raise ValidationError("Hacen falta al menos 2 jugadores para el sorteo.")
+    rng.shuffle(players)
+    size = 1
+    while size < n:
+        size *= 2
+    first = size // 2
+    byes = size - n  # always < first, since n > size / 2
+    bye_slots = {i * first // byes for i in range(byes)} if byes else set()
+
+    matches = []
+    it = iter(players)
+    for slot in range(first):
+        p1 = next(it)
+        p2 = "" if slot in bye_slots else next(it)
+        matches.append({"round": 1, "slot": slot, "p1": p1, "p2": p2, "winner": 0})
+    rnd, count = 2, first // 2
+    while count >= 1:
+        matches += [{"round": rnd, "slot": s, "p1": "", "p2": "", "winner": 0} for s in range(count)]
+        rnd, count = rnd + 1, count // 2
+
+    by_pos = {(m["round"], m["slot"]): m for m in matches}
+    for m in matches:
+        if m["round"] == 1 and not m["p2"]:
+            m["winner"] = 1
+            nxt = by_pos.get(next_match(m["round"], m["slot"])[:2])
+            if nxt:
+                nxt[next_match(m["round"], m["slot"])[2]] = m["p1"]
+    return matches
+
+
+def next_match(rnd, slot):
+    """(round, slot, side) where the winner of (rnd, slot) plays next."""
+    return rnd + 1, slot // 2, "p1" if slot % 2 == 0 else "p2"
+
+
+def round_count(matches):
+    return max((m["round"] for m in matches), default=0)
+
+
+def round_name(rnd, total):
+    left = total - rnd
+    return {0: "Final", 1: "Semifinales", 2: "Cuartos", 3: "Octavos"}.get(left, f"Ronda {rnd}")
+
+
+def clean_winner(value):
+    if value in (0, 1, 2, "0", "1", "2"):
+        return int(value)
+    raise ValidationError("Resultado no válido.")
+
+
+# ---------------------------------------------------------------- challenges (retos)
+
+def ranking(signups, matches):
+    """Ranking for a challenge ladder: wins desc, then losses asc, then name.
+
+    signups: the players (dicts with "name"); matches: dicts with p1, p2, winner.
+    """
+    table = {}
+    for s in signups:
+        table.setdefault(name_key(s["name"]), {"name": s["name"], "wins": 0, "losses": 0})
+    for m in matches:
+        if m["winner"] not in (1, 2):
+            continue
+        win, lose = (m["p1"], m["p2"]) if m["winner"] == 1 else (m["p2"], m["p1"])
+        if name_key(win) in table:
+            table[name_key(win)]["wins"] += 1
+        if name_key(lose) in table:
+            table[name_key(lose)]["losses"] += 1
+    rows = sorted(table.values(), key=lambda r: (-r["wins"], r["losses"], name_key(r["name"])))
+    for i, r in enumerate(rows):
+        r["played"] = r["wins"] + r["losses"]
+        r["position"] = i + 1
+    return rows
+
+
+# ---------------------------------------------------------------- settings and announcements
+
+# Party texts the admin can edit. Stored in the meta table as "setting:<key>";
+# an empty value falls back to the vars/secrets in wrangler.jsonc / .dev.vars.
+SETTINGS = ("welcome", "date_text", "time_text", "start_iso", "place", "address", "map_url")
+ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?$")
+
+
+def validate_settings(data):
+    if not isinstance(data, dict):
+        raise ValidationError("Datos no válidos.")
+    labels = {"welcome": "Mensaje de bienvenida", "date_text": "Fecha", "time_text": "Hora",
+              "start_iso": "Inicio (cuenta atrás)", "place": "Lugar", "address": "Dirección",
+              "map_url": "Enlace al mapa"}
+    out = {}
+    for key in SETTINGS:
+        if key not in data:
+            continue
+        if key == "welcome":
+            value = clean_multiline(data[key], key, LIMITS["welcome"], label=labels[key])
+        else:
+            value = clean_text(data[key], key, LIMITS[key], label=labels[key])
+        if key == "map_url" and value and not value.startswith("https://"):
+            raise ValidationError("El enlace al mapa debe empezar por https://")
+        if key == "start_iso" and value and not ISO_RE.match(value):
+            raise ValidationError("Inicio no válido. Ejemplo: 2027-03-20T17:00:00+01:00")
+        out[key] = value
+    return out
+
+
+def validate_announcement(data):
+    if not isinstance(data, dict):
+        raise ValidationError("Datos no válidos.")
+    text = clean_multiline(data.get("text"), "text", LIMITS["announcement"], label="Aviso")
+    if not text:
+        raise ValidationError("Escribe el aviso.")
+    return {"text": text}
 
 
 # ---------------------------------------------------------------- state / totals
@@ -307,16 +522,18 @@ def rsvp_totals(rsvps):
     return totals
 
 
-def build_state(activities, options, signups):
-    """Nest options and signups under their activities (inputs are flat DB rows)."""
+def build_state(activities, options, signups, matches=()):
+    """Nest options, signups and matches under their activities (inputs are flat DB rows)."""
     by_activity = {}
     out = []
     for a in activities:
         item = {k: a[k] for k in (
             "id", "type", "title", "emoji", "description", "time_text", "location",
             "max_people", "sort_order", "created_by", "updated_at")}
+        item["groups"] = split_groups(a.get("mix_groups", ""))
         item["options"] = []
         item["signups"] = []
+        item["matches"] = []
         by_activity[a["id"]] = item
         out.append(item)
     by_option = {}
@@ -332,11 +549,18 @@ def build_state(activities, options, signups):
         act = by_activity.get(s["activity_id"])
         if act is None:
             continue
-        entry = {"id": s["id"], "name": s["name"], "option_id": s["option_id"]}
+        entry = {"id": s["id"], "name": s["name"], "option_id": s["option_id"], "group": s.get("grp", "")}
         act["signups"].append(entry)
         opt = by_option.get(s["option_id"])
         if opt is not None:
             opt["signups"].append(entry)
+    for m in matches:
+        act = by_activity.get(m["activity_id"])
+        if act is not None:
+            act["matches"].append({k: m[k] for k in ("id", "option_id", "round", "slot", "p1", "p2", "winner")})
+    for act in out:
+        if act["type"] == "retos":
+            act["ranking"] = ranking(act["signups"], act["matches"])
     return out
 
 
@@ -344,57 +568,49 @@ def build_state(activities, options, signups):
 
 SEED_ACTIVITIES = [
     {
-        "type": "lista", "emoji": "🎀", "title": "Ayudar a decorar",
-        "description": "¡Una hora antes ponemos globos y guirnaldas! Se agradecen manos.",
-        "time_text": "16:00", "location": "Salón", "max_people": 6, "options": [],
-    },
-    {
-        "type": "equipos", "emoji": "🎈", "title": "Carrera de globos",
-        "description": "Carrera por equipos llevando un globo sin usar las manos. ¡Risas aseguradas!",
-        "time_text": "17:30", "location": "Jardín",
+        "type": "equipos", "emoji": "⚽", "title": "Partido Padres e Hijos",
+        "description": "Partido de fútbol 7: ¡los padres contra los hijos! Elige tu equipo.",
+        "location": "Cancha de Fútbol 7",
         "options": [
-            {"label": "Equipo Azul", "color": "#7cb8f2", "max_people": 8},
-            {"label": "Equipo Rojo", "color": "#f28b8b", "max_people": 8},
+            {"label": "Padres", "color": "#7cb8f2", "max_people": 0},
+            {"label": "Hijos", "color": "#f7c96b", "max_people": 0},
         ],
     },
     {
-        "type": "equipos", "emoji": "🧠", "title": "Quiz: ¿Quién conoce mejor a Joaquín?",
-        "description": "Preguntas sobre el primer año de Joaquín. ¿Ganará el equipo de mamá o el de papá?",
-        "time_text": "18:15", "location": "Salón",
+        "type": "lista", "emoji": "🗝️", "title": "Búsqueda del tesoro",
+        "description": "Para los niños: ¡buscad las letras escondidas y formad J-O-A-Q-U-I-N! Apuntaos aquí.",
+        "max_people": 0,
+    },
+    {
+        "type": "equipos", "emoji": "🏐", "title": "Partido de Vóley mixto",
+        "description": "Equipos mixtos de jóvenes y mayores: al apuntarte dinos tu grupo y "
+                       "«Elígeme un equipo» o «Equilibrar» los mezclan a partes iguales.",
+        "groups": "Jóvenes,Mayores",
         "options": [
-            {"label": "Equipo Mamá", "color": "#f5a3cf", "max_people": 0},
-            {"label": "Equipo Papá", "color": "#8fd19e", "max_people": 0},
+            {"label": "Equipo Sol", "color": "#f7c96b", "max_people": 0},
+            {"label": "Equipo Luna", "color": "#c3a3f0", "max_people": 0},
         ],
     },
     {
-        "type": "votacion", "emoji": "🗣️", "title": "Predicción: ¿cuál será la primera palabra de Joaquín?",
-        "description": "Votad y lo comprobaremos dentro de unos meses 😄",
-        "options": [{"label": l} for l in ("Mamá", "Papá", "Agua", "¡No!", "Otra")],
+        "type": "torneo", "emoji": "🏆", "title": "Campeonato de Futbolín",
+        "description": "Eliminatorias por categoría. Puedes apuntarte solo o en pareja (p. ej. «Ana y Luis»). "
+                       "Cuando estén todos, se sortea el cuadro.",
+        "options": [{"label": "Niños"}, {"label": "Mayores"}],
     },
     {
-        "type": "votacion", "emoji": "🎲", "title": "¿Qué juego hacemos primero?",
-        "options": [{"label": l} for l in ("Carrera de globos", "Quiz", "Piñata")],
-    },
-    {
-        "type": "turnos", "emoji": "🎨", "title": "Pintacaras para los niños",
-        "description": "Reserva un turno para tu peque.", "location": "Porche",
-        "options": [{"label": l, "max_people": 1} for l in (
-            "17:00–17:15", "17:15–17:30", "17:30–17:45", "17:45–18:00")],
-    },
-    {
-        "type": "turnos", "emoji": "📸", "title": "Foto con Joaquín",
-        "description": "Una foto de recuerdo con el cumpleañero (familias de hasta 2 turnos por franja).",
-        "location": "Photocall",
-        "options": [{"label": l, "max_people": 2} for l in (
-            "18:00–18:10", "18:10–18:20", "18:20–18:30")],
-    },
-    {
-        "type": "traer", "emoji": "🍰", "title": "Comida y bebida",
-        "description": "Si te apetece traer algo, apúntate para no repetir.",
-        "options": [{"label": l} for l in (
-            "Tarta", "Tortilla", "Empanadas", "Fruta", "Zumos", "Platos y vasos")],
+        "type": "retos", "emoji": "🏓", "title": "Desafíos de Ping-pong",
+        "description": "Apúntate, reta a quien quieras y apunta quién gana. ¡Sube en la clasificación!",
+        "max_people": 0,
     },
 ]
+
+# Titles of the first version's example activities. They are removed once (only if nobody
+# signed up to them) when the new activities above are added.
+OLD_SEED_TITLES = (
+    "Ayudar a decorar", "Carrera de globos", "Quiz: ¿Quién conoce mejor a Joaquín?",
+    "Predicción: ¿cuál será la primera palabra de Joaquín?", "¿Qué juego hacemos primero?",
+    "Pintacaras para los niños", "Foto con Joaquín", "Comida y bebida",
+)
 
 
 def seed_activities():

@@ -140,7 +140,55 @@ def test_check_option_ids():
 
 def test_seed_data_is_valid():
     seeds = logic.seed_activities()
-    assert {s["type"] for s in seeds} == set(logic.TYPES)
+    assert [s["title"] for s in seeds] == [
+        "Partido Padres e Hijos", "Búsqueda del tesoro", "Partido de Vóley mixto",
+        "Campeonato de Futbolín", "Desafíos de Ping-pong"]
+    assert [s["type"] for s in seeds] == ["equipos", "lista", "equipos", "torneo", "retos"]
+    assert "J-O-A-Q-U-I-N" in seeds[1]["description"] and seeds[1]["options"] == []
+    assert seeds[2]["groups"] == "Jóvenes,Mayores"
+    assert [o["label"] for o in seeds[3]["options"]] == ["Niños", "Mayores"]
+
+
+def test_new_types_validate():
+    c = logic.validate_activity({"type": "torneo", "title": "C",
+                                 "options": [{"label": "Niños", "max_people": "8"}, {"label": "Mayores"}]})
+    assert [o["max_people"] for o in c["options"]] == [8, 0]
+    r = logic.validate_activity({"type": "retos", "title": "R", "options": [{"label": "ignored"}]})
+    assert r["options"] == [] and r["max_people"] == 0
+    with pytest.raises(ValidationError):
+        logic.validate_activity({"type": "tesoro", "title": "T"})  # removed type
+    with pytest.raises(ValidationError):
+        logic.validate_activity({"type": "torneo", "title": "C", "options": []})
+
+
+def test_uniq_key_new_types():
+    assert logic.uniq_key("torneo", 3, 7, "ana") == "3:ana"   # one category per person
+    assert logic.uniq_key("retos", 3, 0, "ana") == "3:ana"
+
+
+
+def test_options_and_capacity_per_type():
+    assert not logic.has_options("lista") and not logic.has_options("retos")
+    assert all(logic.has_options(t) for t in ("equipos", "votacion", "turnos", "traer", "torneo"))
+    assert logic.option_capacity("traer", 0) == 1      # one person per item
+    assert logic.option_capacity("votacion", 5) == 0   # votes are unlimited
+    assert logic.option_capacity("equipos", 4) == 4
+
+
+def test_groups():
+    assert logic.clean_groups(" Jóvenes , Mayores ,") == "Jóvenes,Mayores"
+    assert logic.clean_groups(["A", "B"]) == "A,B"
+    assert logic.clean_groups("") == ""
+    for bad in ("Solo", "A,a", "A,B,C,D,E", 5):
+        with pytest.raises(ValidationError):
+            logic.clean_groups(bad)
+    assert logic.clean_group("jóvenes", "Jóvenes,Mayores") == "Jóvenes"
+    assert logic.clean_group(None, "") == ""
+    with pytest.raises(ValidationError):
+        logic.clean_group("Otros", "Jóvenes,Mayores")
+    a = logic.validate_activity({"type": "equipos", "title": "V", "groups": "Jóvenes, Mayores",
+                                 "options": [{"label": "A"}, {"label": "B"}]})
+    assert a["groups"] == "Jóvenes,Mayores"
 
 
 # ---------------------------------------------------------------- capacity
@@ -176,6 +224,25 @@ def test_pick_team_skips_full_and_excluded():
     assert logic.pick_team(teams, {1: 2, 2: 10}) == 2
     assert logic.pick_team(teams, {1: 0, 2: 10}, exclude=1) == 2
     assert logic.pick_team([{"id": 1, "max_people": 1}], {1: 1}) is None
+
+
+def test_pick_team_prefers_fewest_of_my_group():
+    # Team 1 has fewer players overall, but already has the joiner's group.
+    teams = TEAMS[:2]
+    assert logic.pick_team(teams, {1: 1, 2: 3}, group_counts={1: 1, 2: 0}) == 2
+    assert logic.pick_team(teams, {1: 1, 2: 3}, group_counts={1: 0, 2: 0}) == 1
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_balance_teams_mixes_groups(seed):
+    players = list(range(10))
+    groups = {p: ("Jóvenes" if p < 4 else "Mayores") for p in players}  # 4 young, 6 older
+    result = logic.balance_teams(players, TEAMS[:2], rng=random.Random(seed), groups=groups)
+    for g, total in (("Jóvenes", 4), ("Mayores", 6)):
+        per_team = [sum(1 for p, t in result.items() if t == team["id"] and groups[p] == g) for team in TEAMS[:2]]
+        assert per_team == [total // 2, total // 2]
+    sizes = [list(result.values()).count(t["id"]) for t in TEAMS[:2]]
+    assert sizes == [5, 5]
 
 
 @pytest.mark.parametrize("n", [0, 1, 5, 6, 7, 20])
@@ -229,3 +296,92 @@ def test_build_state_nests_options_and_signups():
     assert len(state) == 1
     assert state[0]["options"][0]["signups"][0]["name"] == "Ana"
     assert state[0]["signups"][0]["option_id"] == 10
+
+
+# ---------------------------------------------------------------- torneo
+
+@pytest.mark.parametrize("n", range(2, 18))
+def test_make_bracket(n):
+    names = [f"P{i}" for i in range(n)]
+    ms = logic.make_bracket(names, rng=random.Random(n))
+    rounds = logic.round_count(ms)
+    size = 2 ** rounds
+    assert size >= n > size // 2
+    first = [m for m in ms if m["round"] == 1]
+    assert len(first) == size // 2
+    entered = [p for m in first for p in (m["p1"], m["p2"]) if p]
+    assert sorted(entered) == sorted(names)            # everyone plays once
+    assert all(m["p1"] for m in first)                 # never two byes in one match
+    byes = [m for m in first if not m["p2"]]
+    assert len(byes) == size - n
+    assert all(m["winner"] == 1 for m in byes)          # byes advance at once
+    for m in byes:
+        rnd, slot, side = logic.next_match(1, m["slot"])
+        nxt = next(x for x in ms if (x["round"], x["slot"]) == (rnd, slot))
+        assert nxt[side] == m["p1"]
+    assert len([m for m in ms if m["round"] == rounds]) == 1  # one final
+
+
+def test_make_bracket_needs_two():
+    with pytest.raises(ValidationError):
+        logic.make_bracket(["Solo"])
+
+
+def test_round_names():
+    assert logic.round_name(3, 3) == "Final"
+    assert logic.round_name(2, 3) == "Semifinales"
+    assert logic.round_name(1, 3) == "Cuartos"
+    assert logic.round_name(1, 5) == "Ronda 1"
+
+
+def test_clean_winner():
+    assert [logic.clean_winner(v) for v in (0, 1, "2")] == [0, 1, 2]
+    with pytest.raises(ValidationError):
+        logic.clean_winner(3)
+
+
+# ---------------------------------------------------------------- retos
+
+def test_ranking():
+    signups = [{"name": "Ana"}, {"name": "Bea"}, {"name": "Carlos"}]
+    matches = [
+        {"p1": "Ana", "p2": "Bea", "winner": 1},
+        {"p1": "ana", "p2": "Carlos", "winner": 2},
+        {"p1": "Bea", "p2": "Carlos", "winner": 2},
+        {"p1": "Bea", "p2": "Ana", "winner": 0},     # pending: not counted
+        {"p1": "Ana", "p2": "Gone", "winner": 1},    # player who left: only Ana counts
+    ]
+    r = logic.ranking(signups, matches)
+    assert [(x["name"], x["wins"], x["losses"]) for x in r] == [("Carlos", 2, 0), ("Ana", 2, 1), ("Bea", 0, 2)]
+    assert [x["position"] for x in r] == [1, 2, 3]
+
+
+# ---------------------------------------------------------------- settings / announcements
+
+def test_validate_settings():
+    out = logic.validate_settings({"welcome": "  Hola\n\n\n\nqué tal ", "place": " Casa ", "map_url": "",
+                                   "start_iso": "2027-03-20T17:00:00+01:00", "unknown": "x"})
+    assert out == {"welcome": "Hola\n\nqué tal", "place": "Casa", "map_url": "",
+                   "start_iso": "2027-03-20T17:00:00+01:00"}
+    with pytest.raises(ValidationError):
+        logic.validate_settings({"map_url": "http://x"})
+    with pytest.raises(ValidationError):
+        logic.validate_settings({"start_iso": "mañana"})
+
+
+def test_validate_announcement():
+    assert logic.validate_announcement({"text": " ¡Traed bañador! "}) == {"text": "¡Traed bañador!"}
+    with pytest.raises(ValidationError):
+        logic.validate_announcement({"text": "  "})
+
+
+def test_build_state_matches_and_ranking():
+    acts = [{"id": 1, "type": "retos", "title": "R", "emoji": "", "description": "", "time_text": "",
+             "location": "", "max_people": 0, "mix_groups": "", "sort_order": 0, "created_by": "", "updated_at": ""}]
+    sups = [{"id": 5, "activity_id": 1, "option_id": 0, "name": "Ana", "grp": ""},
+            {"id": 6, "activity_id": 1, "option_id": 0, "name": "Bea", "grp": ""}]
+    ms = [{"id": 9, "activity_id": 1, "option_id": 0, "round": 0, "slot": 0, "p1": "Ana", "p2": "Bea", "winner": 2}]
+    st = logic.build_state(acts, [], sups, ms)[0]
+    assert st["matches"][0]["winner"] == 2
+    assert st["ranking"][0]["name"] == "Bea"
+    assert st["groups"] == []

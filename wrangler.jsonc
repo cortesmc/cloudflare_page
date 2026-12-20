@@ -27,7 +27,7 @@
     "PARTY_TIME_TEXT": "17:00",
     "PARTY_START_ISO": "2027-03-20T17:00:00+01:00",
     "PARTY_PLACE": "Casa de los abuelos",
-    "PARTY_WELCOME": "¡Ven a celebrar con nosotros el primer añito de Joaquín! Habrá tarta, juegos y muchas risas. 🎈"
+    "PARTY_WELCOME": "¡Ven a celebrar con nosotros el primer añito de Joaquín! Habrá muchos juegos y muchas risas. 🎈"
   },
 
   "observability": { "enabled": true }
