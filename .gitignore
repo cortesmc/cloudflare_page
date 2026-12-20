@@ -17,3 +17,6 @@ __pycache__/
 .pytest_cache/
 .venv-workers/
 pylock.toml
+
+# Database exports (contain guests' data)
+backup*.sql
