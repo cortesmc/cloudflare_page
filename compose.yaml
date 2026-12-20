@@ -1,0 +1,18 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8787:8787"
+    volumes:
+      # Local D1 database, kept between restarts.
+      - wrangler-state:/app/.wrangler
+      # Your local secrets. Create it first: Copy-Item .dev.vars.example .dev.vars
+      - type: bind
+        source: ./.dev.vars
+        target: /app/.dev.vars
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  wrangler-state:

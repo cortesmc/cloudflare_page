@@ -1,0 +1,15 @@
+# Local state and build output (rebuilt inside the container)
+.git/
+.venv/
+.venv-workers/
+python_modules/
+node_modules/
+.wrangler/
+pylock.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets: never bake them into the image (mounted at runtime instead, see compose.yaml)
+.dev.vars
+.env

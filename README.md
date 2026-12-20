@@ -84,6 +84,25 @@ The smoke test (with the dev server running) covers every flow and cleans up its
 
 To start the local database from scratch, delete the `.wrangler/state` folder, then apply the schema again.
 
+### With Docker (optional)
+
+If you'd rather not install uv and Node, run the same dev server in Docker. You only need Docker Desktop:
+
+```powershell
+Copy-Item .dev.vars.example .dev.vars
+```
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:8787 (code **prueba**). The schema is applied on every start (it is idempotent), and the local database is kept in the `wrangler-state` volume. After changing code, stop with Ctrl+C and run `docker compose up --build` again. To reset the database:
+
+```powershell
+docker compose down -v
+```
+
+Docker is only for local development. Deploying is unchanged (GitHub Actions or `uv run pywrangler deploy`); Cloudflare runs the Worker itself, not this image.
+
 ## Changing the party details
 
 Edit `vars` in `wrangler.jsonc`, then commit and push (or deploy):
